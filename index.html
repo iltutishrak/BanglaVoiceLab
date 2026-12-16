@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BanglaAI — বাংলা ভাষার জন্য এআই</title>
+    <meta
+      name="description"
+      content="Experiment with Bengali text classification, explore a starter dataset and learn about the BanglaAI fellowship pilot."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23007761'/%3E%3Ccircle cx='18' cy='20' r='12' fill='%23ff6435'/%3E%3C/svg%3E"
+    />
+    <link href="style.css" rel="stylesheet" />
+  </head>
+  <body id="home">
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#home" aria-label="BanglaAI home"
+          ><svg viewBox="0 0 46 44" width="43" height="42" aria-hidden="true">
+            <circle cx="32" cy="10" r="8" fill="#f46638" />
+            <path
+              d="M2 15Q14 4 25 16Q35 26 44 18L44 25Q34 33 21 22Q11 13 2 23ZM2 27Q12 19 21 27T44 30V37Q32 44 17 33Q10 29 2 35Z"
+              fill="#007961"
+            /></svg
+          >Bangla<span>AI</span></a
+        >
+        <nav>
+          <a href="#lab" data-b="ভাষা ল্যাব">Language lab</a
+          ><a href="#fellowship" data-b="ফেলোশিপ">Fellowship</a
+          ><a href="#contribute" data-b="অংশ নিন">Contribute</a>
+        </nav>
+        <button id="locale" lang="bn">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+            <path d="M2 12h20" /></svg
+          ><span>বাংলা</span>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="wrap hero">
+        <div class="intro">
+          <h1 data-b="বাংলা ভাষার জন্য <em>এআই।</em>">Building AI<br />for <em>Bangla.</em></h1>
+          <p
+            data-b="আপনার মুখের ভাষা এআই কতটা বোঝে? এই ওপেন সোর্স ল্যাবে নিজেই পরীক্ষা করুন। কোড লেখা জানতে হবে না।"
+          >
+            An open-source lab for testing how AI handles the Bangla you speak every day. No coding
+            needed.
+          </p>
+          <div class="actions">
+            <a class="btn primary" href="#lab" data-b="ল্যাব দেখুন">Try the lab</a
+            ><a class="btn outline" href="#contribute" data-b="যোগ দিন">Join the pilot</a>
+          </div>
+        </div>
+        <img src="delta.svg" alt="" width="640" height="490" />
+      </section>
+      <section id="lab" class="band">
+        <div class="wrap">
+          <div class="kicker" data-b="ভাষা ল্যাব">Language lab</div>
+          <h2 data-b="কথাটা কী নিয়ে?">What’s the topic?</h2>
+          <p
+            class="lede"
+            data-b="বাংলায় একটি বার্তা লিখুন অথবা কোনো উদাহরণ বেছে নিন। মডেলটি চারটি বিষয়ের সঙ্গে বার্তাটি মিলিয়ে দেখবে।"
+          >
+            Type a message in Bangla or try an example. A small model compares it with four everyday
+            topics.
+          </p>
+          <div class="bench">
+            <div class="input">
+              <div class="inputHead">
+                <label for="msg" data-b="বাংলা বার্তা">Bengali text</label
+                ><button id="clear" data-b="মুছুন">Clear</button>
+              </div>
+              <textarea id="msg" lang="bn" dir="auto" maxlength="350" rows="3">
+আগামীকাল ঢাকার ট্রেন কয়টায় ছাড়বে?</textarea
+              >
+              <div class="small" data-b="উদাহরণ বেছে নিন">Try an example</div>
+              <div id="samples"></div>
+              <button id="infer" class="btn primary" data-b="ফলাফল দেখুন">View result</button>
+            </div>
+            <div class="output" tabindex="-1" id="result" role="region" aria-labelledby="best">
+              <div class="resultLabel" data-b="সবচেয়ে কাছের বিষয়">Closest topic</div>
+              <h3 id="best" aria-live="polite" aria-atomic="true"></h3>
+              <div id="chart"></div>
+              <p id="why"></p>
+              <div
+                class="small"
+                id="legend"
+                data-b="বারগুলো আপেক্ষিক মিল দেখায়, সঠিক হওয়ার সম্ভাবনা নয়।"
+              >
+                Bars show relative similarity, not confidence.
+              </div>
+              <button id="correct" data-b="উদাহরণ দিয়ে শেখান">Teach a new example</button>
+            </div>
+          </div>
+          <details>
+            <summary data-b="মডেলটি কীভাবে কাজ করে?">How does this model work?</summary>
+            <p
+              data-b="মডেলটি কিছু সাধারণ শব্দ বাদ দিয়ে অক্ষরের ছোট ছোট গুচ্ছ মিলিয়ে প্রশিক্ষণের উদাহরণগুলোর সঙ্গে আপনার বার্তার সাদৃশ্য মাপে। প্রতিটি বিষয়ের সবচেয়ে কাছের তিনটি উদাহরণের স্কোর থেকে বারের দৈর্ঘ্য নির্ধারিত হয়। এগুলো আপেক্ষিক মিল, সঠিক হওয়ার সম্ভাবনা নয়। অল্প ডেটায় তৈরি এই মডেল আঞ্চলিক ভাষা বা একাধিক বিষয়ের বার্তা বুঝতে ভুল করতে পারে।"
+            >
+              The model ignores common question words and uses character fragments and TF-IDF to
+              find similar messages. Each bar shows one topic’s share of the similarity scores from
+              its three nearest examples. These are relative matches, not probabilities. The small
+              starter dataset can miss dialects and mixed topics.
+            </p>
+          </details>
+          <details id="training">
+            <summary data-b="নিজের উদাহরণ দিয়ে শেখান">Teach it a new example</summary>
+            <p
+              data-b="নিজের বানানো বার্তার বিষয় বেছে নিন। ব্যক্তিগত তথ্য দেবেন না। তারপর নতুন একটি বাক্য দিয়ে পরীক্ষা করুন। পেজ রিলোড করলে আপনার যোগ করা উদাহরণ মুছে যাবে।"
+            >
+              Choose the topic for your message. Use made-up examples without personal information.
+              Then try a different sentence. Examples stay in this tab until you reload. Download
+              the dataset to keep your changes.
+            </p>
+            <blockquote id="preview" lang="bn"></blockquote>
+            <div class="actions">
+              <select id="topic" aria-label="Training topic"></select
+              ><button class="btn primary" id="teach" data-b="উদাহরণ যোগ করুন">Add example</button
+              ><button class="btn outline" id="export" data-b="ডেটাসেট নিন">
+                Download dataset
+              </button>
+            </div>
+            <div class="inputHead">
+              <span id="count"></span
+              ><button id="undo" data-b="শেষ উদাহরণ সরান" hidden>Undo last addition</button>
+            </div>
+            <p id="notice" role="status"></p>
+          </details>
+          <div class="privacy" data-b="বার্তা আপনার ব্রাউজারেই থাকে। কোনো সার্ভারে পাঠানো হয় না।">
+            Your text stays in your browser. Downloading a dataset saves a local copy, including
+            your additions.
+          </div>
+        </div>
+      </section>
+      <section class="wrap fellowship" id="fellowship">
+        <div>
+          <div class="kicker" data-b="প্রস্তাবিত পাইলট">Proposed pilot</div>
+          <h2 data-b="বাংলাএআই ফেলোশিপ">BanglaAI Fellowship</h2>
+          <p
+            class="lede"
+            data-b="বাংলাদেশের শিক্ষার্থী ও স্বেচ্ছাসেবী মেন্টরদের জন্য প্রস্তাবিত ছয় সপ্তাহের অনলাইন কর্মসূচি। এখনো আবেদন নেওয়া শুরু হয়নি।"
+          >
+            A proposed six-week online program for students in Bangladesh and volunteer mentors.
+            Applications haven’t opened yet.
+          </p>
+        </div>
+        <div class="plan">
+          <article>
+            <b data-b="প্রথম ও দ্বিতীয় সপ্তাহ">Weeks 1–2</b>
+            <h3 data-b="মানুষের কথা শুনুন">Listen to speakers</h3>
+            <p
+              data-b="বিভিন্ন অঞ্চলের মানুষের কাছ থেকে অনুমতি নিয়ে একই প্রশ্ন করার ভিন্ন ভিন্ন ধরন সংগ্রহ করুন।"
+            >
+              Ask speakers from different regions how they phrase the same question. Get permission
+              before collecting examples.
+            </p>
+          </article>
+          <article>
+            <b data-b="তৃতীয় ও চতুর্থ সপ্তাহ">Weeks 3–4</b>
+            <h3 data-b="মডেলের দুর্বলতা খুঁজুন">Find where the model fails</h3>
+            <p
+              data-b="নতুন বার্তা দিয়ে মডেলটি পরীক্ষা করুন। কোথায় ভুল হচ্ছে তা লিখে রাখুন এবং প্রশিক্ষণের উদাহরণ উন্নত করুন।"
+            >
+              Test the classifier on unseen messages, document recurring mistakes, and improve the
+              training examples.
+            </p>
+          </article>
+          <article>
+            <b data-b="পঞ্চম ও ষষ্ঠ সপ্তাহ">Weeks 5–6</b>
+            <h3 data-b="ফলাফল দেখান">Show what changed</h3>
+            <p
+              data-b="আগের ও পরের ফলাফল তুলনা করুন। একটি ডেমো তৈরি করুন এবং মডেলের সীমাবদ্ধতা জানান।"
+            >
+              Compare results on the same test set, share a working demo, and explain which problems
+              remain.
+            </p>
+          </article>
+        </div>
+      </section>
+      <section id="contribute">
+        <div class="wrap">
+          <div>
+            <div class="kicker" data-b="অংশ নিন">Contribute</div>
+            <h2 data-b="স্বেচ্ছাসেবী হিসেবে যোগ দিন">Join the pilot</h2>
+            <p
+              data-b="শিক্ষার্থী ও পেশাজীবী সবাই অংশ নিতে পারেন। আপনার এলাকার ভাষায় পাঁচটি বার্তা বানিয়ে পরীক্ষা করুন। প্রায় ১৫ মিনিট লাগবে। নিজের অবদানের লিংক জীবনবৃত্তান্তে দিতে পারেন।"
+            >
+              At university or working? Try five made-up messages in the Bangla you use at home. It
+              takes about 15 minutes. You can link to your own contributions on your résumé.
+            </p>
+            <p
+              class="caution"
+              data-b="নাম লেখাতে গিটহাবে একটি বিষয় বেছে নিয়ে ইস্যু জমা দিন। আপনার ব্যবহারকারীর নাম ও লেখা সবাই দেখতে পাবে। ব্যক্তিগত তথ্য দেবেন না। এটি ফেলোশিপের আবেদন নয়।"
+            >
+              To sign up, choose a task and submit the GitHub issue. Your username and text will be
+              public. Leave out personal details. Fellowship applications are separate.
+            </p>
+          </div>
+          <div class="repo">
+            <a
+              class="btn"
+              href="https://github.com/iltutishrak/BanglaAI/issues/new?title=Pilot%20signup%20%C2%B7%20Choose%20a%20task&amp;body=I%E2%80%99d%20like%20to%20join%20the%20BanglaAI%20pilot.%0A%0AMy%20task%20(pick%20one)%3A%20test%20five%20messages%20%2F%20review%20Bangla%20wording%20%2F%20improve%20code%20or%20docs%0A%0AI%20can%20try%20a%20second%20round%20in%20four%20weeks%3A%20yes%20%2F%20no%20%2F%20unsure%0A%0AI%20understand%20this%20issue%20and%20my%20GitHub%20username%20are%20public.%20Please%20reply%20here.%20I%20will%20leave%20out%20contact%20details%20and%20private%20messages."
+              data-b="গিটহাবে যোগ দিন"
+              >Sign up on GitHub</a
+            ><a class="source" href="https://github.com/iltutishrak/BanglaAI" data-b="গিটহাবে দেখুন"
+              >View on GitHub</a
+            ><a
+              class="source"
+              href="https://github.com/iltutishrak/BanglaAI/archive/HEAD.zip"
+              data-b="সোর্স কোড নিন (.zip)"
+              >Download source (.zip)</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <strong>BanglaAI</strong><a href="#home" data-b="শুরুতে ফিরুন">Back to top</a>
+    </footer>
+    <script src="model.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
