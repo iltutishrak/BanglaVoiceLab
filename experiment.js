@@ -35,8 +35,8 @@
   const errors = {
     topic: ["Choose an expected topic.", "সঠিক বিষয় বেছে নিন।"],
     input: [
-      "Use Bengali script for the first two, Latin letters for Banglish, and at least one topic word in each.",
-      "প্রথম দুটিতে বাংলা হরফ ও বাংলিশে ইংরেজি হরফ ব্যবহার করুন। প্রতিটিতে বিষয়ের একটি শব্দ রাখুন।",
+      "Include a topic word in each field. Use Bangla script in the first two (e.g. ট্রেন) and Latin letters for Banglish (e.g. train). The model skips words like আজ.",
+      "প্রতি ঘরে বিষয়ের একটি শব্দ লিখুন। প্রথম দুই ঘরে বাংলা হরফে (যেমন ট্রেন) আর বাংলিশে লাতিন হরফে (যেমন train) লিখুন। মডেল ‘আজ’ এর মতো শব্দ বাদ দেয়।",
     ],
     same: [
       "Rephrase the second sentence in everyday Bangla.",

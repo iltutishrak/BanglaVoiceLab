@@ -17,10 +17,11 @@ const RewriteLab = ((base, corpus) => {
       .normalize("NFC")
       .split(" "),
   );
+  const contributes = (w) => w.length >= 2 && !stop.has(w);
   function grams(text) {
     const x = new Map();
     for (const w of words(text)) {
-      if (stop.has(w) || w.length < 2) continue;
+      if (!contributes(w)) continue;
       const s = "^" + w + "$";
       for (const n of [3, 4])
         for (let j = 0; j + n <= s.length; j++) {
@@ -234,9 +235,8 @@ const RewriteLab = ((base, corpus) => {
           typeof t !== "string" ||
           !t.trim() ||
           t.length > 220 ||
-          !(i === 2 ? /[a-z]/i : /[অ-হ]/u).test(t) ||
           (i === 2 && /[\u0980-\u09ff]/u.test(t)) ||
-          !grams(t).size,
+          !words(t).some((w) => contributes(w) && (i === 2 ? /[a-z]/ : /[অ-হ]/u).test(w)),
       )
     )
       return "input";

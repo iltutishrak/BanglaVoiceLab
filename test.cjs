@@ -118,6 +118,15 @@ assert.notDeepEqual(lab.models.paired("ভাড়া").scores, lab.models.plai
 const group = [0, "কোন ইঞ্জিনটি নষ্ট", "কোন মেশিনডা খারাপ", "kon meshinda kharap"];
 assert.equal(lab.validate(group), null);
 assert.equal(lab.validate(group, [group]), "repeat");
+// Ignoring আজ and aij used to leave three identical Latin-only feature maps.
+const filler = [0, "আজ train e seat ase?", "train e seat ase আজ?", "aij train e seat ase?"];
+assert.equal(lab.validate(filler), "input");
+assert.throws(() => lab.report([filler]), /input/);
+const mixed = [0, "আজ train এ আসন আছে?", "train এ সিট আছে আজ?", filler[3]];
+assert.equal(lab.validate(mixed), null);
+assert.equal(lab.validate([0, filler[1], mixed[2], mixed[3]]), "input");
+assert.equal(lab.validate([0, mixed[1], filler[2], mixed[3]]), "input");
+assert.equal(lab.validate([0, mixed[1], mixed[2], "train e সিট ase?"]), "input");
 assert.equal(
   lab.validate([1, "স্কুলে ভর্তি কখন শুরু হবে?", "ক্লাস হয় কই", "class hoy koi"]),
   "seed",
