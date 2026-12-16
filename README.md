@@ -1,42 +1,54 @@
 # Bangla Voice Lab · বাংলা ভয়েস ল্যাব
 
-**[Open the lab](https://bangla-voice-lab.comelystarfish32.chatgpt.site/)** · [Teach it one example](#teach-the-model-one-new-example) · [Tune and evaluate a model](#tune-and-evaluate-a-model)
+**One question, three ways.** Can a model recognize the same topic in written Bangla, conversational Bangla and Banglish?
 
-**If you type the same question three ways, will a model recognize the same topic?** Try written Bangla, everyday Bangla and Banglish (Bangla typed in Latin letters). Compare three small models, teach one a new example and see where it goes wrong.
+[Try the demo](https://bangla-voice-lab.comelystarfish32.chatgpt.site/#demo) · [Explore the research](https://bangla-voice-lab.comelystarfish32.chatgpt.site/#research) · [Download the source ZIP](https://github.com/iltutishrak/BanglaVoiceLab/archive/refs/heads/main.zip) · [Contribute](CONTRIBUTING.md)
 
-The lab sorts typed messages into **Transport, Education, Agriculture** or **Shopping**. It can also decline to pick a topic. “Voice” means the way you phrase things. The lab uses text only and never records audio.
+The lab compares three small models that classify typed questions as **Transport, Education, Agriculture** or **Shopping**. A model can also leave a question unlabeled. “Voice” refers to how people phrase a question. The lab uses text only and never records audio.
 
-[Download the lab (.zip)](https://github.com/iltutishrak/BanglaVoiceLab/archive/refs/heads/main.zip) · [First contribution](CONTRIBUTING.md) · [Methods and limitations](METHODS.md)
+**বাংলায় শুরু করুন** — [ল্যাব খুলুন](https://bangla-voice-lab.comelystarfish32.chatgpt.site/) এবং **বাংলা** চাপুন। **সহায়িকা** খুললে চারটি ট্যাবের কাজ দেখতে পাবেন। **পরীক্ষা** অংশে ১ নম্বর নমুনায় ভোরের ট্রেনে আসন খালি আছে কি না, তা তিনভাবে জানতে চাওয়া হয়েছে। **কথ্য বাংলা** অংশে **বিশ্লেষণ** চাপুন। সবচেয়ে কাছের উদাহরণের সঙ্গে মিল ০.১৯১, যা শুরুর সীমা ০.২০ থেকে কম। **ফলাফল** অংশে সীমা ০.১৯ করে আবার দেখুন। এবার ২৮ নম্বর নমুনায় কী ভুল হলো?
 
-**বাংলায় শুরু করুন** — [ল্যাব খুলুন](https://bangla-voice-lab.comelystarfish32.chatgpt.site/) এবং **বাংলা** চাপুন। **পরীক্ষা** থেকে ৮ নম্বর নমুনাটি দেখুন। একই প্রশ্নের কোন রূপটি মডেল চিনতে পারল না? **ফলাফল** খুলে ন্যূনতম মিল ০.২০ থেকে ০.১০ করে আবার দেখুন।
+## Find your way around
+
+Open [Bangla Voice Lab](https://bangla-voice-lab.comelystarfish32.chatgpt.site/) and select **Guide** for shortcuts in English or বাংলা. No account, API key or installation is required.
+
+| Tab | What you can do |
+| --- | --- |
+| [Experiment · পরীক্ষা](https://bangla-voice-lab.comelystarfish32.chatgpt.site/#rewrite) | Compare three versions of a question, inspect word effects or save your own tests. |
+| [Results · ফলাফল](https://bangla-voice-lab.comelystarfish32.chatgpt.site/#benchmark) | Adjust the similarity cutoff, inspect individual predictions and download results for 90 synthetic messages. |
+| [Teach · শেখান](https://bangla-voice-lab.comelystarfish32.chatgpt.site/#lab) | Add a Bengali example to the original classifier. Your changes stay in this sandbox. |
+| [Contribute · যোগ দিন](https://bangla-voice-lab.comelystarfish32.chatgpt.site/#contribute) | Test five messages, review a rewrite or reproduce a result. Signup is optional. |
+
+**Run offline** — Extract the [ZIP](https://github.com/iltutishrak/BanglaVoiceLab/archive/refs/heads/main.zip) and open `index.html` in a browser. Keep the folder intact so the page can load the scripts, stylesheet and `threads.svg`. The models run locally. External links still need a connection.
 
 ## Run your first experiment
 
-1. [Open the lab in your browser](https://bangla-voice-lab.comelystarfish32.chatgpt.site/). To run offline, download and extract the ZIP, then open **index.html** in your browser. Keep the other files beside it. You can try the lab without an account, API key or installation.
-2. In **Experiment**, choose **Examples** and select **8 · Education**. Set **Model** to **Paired ridge**. Leave **Minimum similarity** at its default of 0.20.
-3. Read the three predictions. Each sentence asks which chapter the class covered.
+The lab opens on **sample 1** with **Paired ridge** selected. Each version asks whether the early morning train has seats available. These are the predictions at the default similarity cutoff of **0.20**.
 
-| Form | Question | Prediction |
-| --- | --- | --- |
-| Written Bangla | আজকের ক্লাসে কোন অধ্যায় পড়ানো হয়েছে? | Education |
-| Spoken Bangla | আইজ ক্লাসে কোন চ্যাপ্টারটা পড়াইছে? | No match |
-| Banglish | aij class e kon chapter ta poraise? | Education |
+| Form | Synthetic question | Nearest similarity | Prediction |
+| --- | --- | ---: | --- |
+| Written Bangla | ভোরের ট্রেনে কি আসন খালি আছে? | 0.244 | Transport |
+| Conversational Bangla | ভোরের ট্রেনটায় সিট খালি আছে নাকি? | 0.191 | No match |
+| Banglish | bhorer train tay seat khali ase naki? | 0.274 | Transport |
 
-Select **Inspect** under **Spoken Bangla**. The closest training sentence has a similarity of **0.189**, just below the **0.20** cutoff. Education has the highest score, but the model needs a closer example before it will answer. Under **Banglish**, inspect the word **class** to see how removing it changes the Education score. This score measures the model’s preference for a topic. It is not a probability.
+Select **Inspect** under **Conversational Bangla**. The wording changes from আসন to সিট and from ট্রেনে to ট্রেনটায়. The closest training example scores **0.191**, below the **0.20** cutoff. The model skips this version even though the meaning stays the same.
+
+Banglish writes Bangla in Latin letters. Inspect **Banglish** and select **train**. The lab shows how the Transport score changes when it removes that word. This measures sensitivity to wording. The score is not a probability.
 
 ### Change one setting and check what got worse
 
-Open **Results**. Under **Results by question**, choose **Paired ridge**. Change only **Minimum similarity** to **0.10**. Check the same two questions at each setting by opening tiles 8 and 26.
+1. Open **Results**. Under **Results by question**, select **Paired ridge**.
+2. Lower **Minimum similarity** from **0.20** to **0.19**. Open tile **1** to see all three versions get Transport. Return to Results and open tile **28**. The conversational question about a wedding invitation now gets Transport too.
+3. Try **0.10** and inspect tile **26**. The model now labels a cooking question as Agriculture. Press **Reset** in Results to restore 0.20.
 
-| What to check | 0.20 | 0.10 |
-| --- | --- | --- |
-| Sample 8, all three forms | 2 correct | 3 correct |
-| Sample 26, written question about salty khichuri | No match | Agriculture |
-| Questions correct in all three forms | 11 of 24 | 15 of 24 |
-| Wrong topic on individual in-scope messages | 1 of 72 | 5 of 72 |
-| Unrelated messages correctly rejected | 17 of 18 | 8 of 18 |
+| Paired ridge on synthetic questions | 0.20 | 0.19 | 0.10 |
+| --- | ---: | ---: | ---: |
+| Sample 1, correct versions | 2 of 3 | 3 of 3 | 3 of 3 |
+| Questions correct in all three forms | 11 of 24 | 12 of 24 | 15 of 24 |
+| Wrong topic on in-scope messages | 1 of 72 | 1 of 72 | 5 of 72 |
+| Unrelated messages correctly rejected | 17 of 18 | 16 of 18 | 8 of 18 |
 
-Lowering the cutoff helped with the classroom question. It also made the model label a cooking question as Agriculture. **Which error would cost more if you used this model to route support requests?** Record your choice and explain why. Press **Reset** in Results to restore 0.20. The slider changes the decision rule for both ridge models without retraining them.
+A lower cutoff accepts more questions, including some that belong outside the four topics. The slider changes the decision rule for both ridge models without retraining them. The original stays at 0.20. The landing page’s research chart always shows the default results.
 
 ## Teach the model one new example
 
@@ -65,17 +77,21 @@ Use **Export tests** before reloading. The export includes your text and recalcu
 
 All three models use short character sequences. The original compares a message with 64 Bengali examples and lets the closest examples vote. Ridge learns a weight for each sequence and topic using those 64 examples plus 64 Banglish versions. Paired ridge uses the same data and adds a penalty when the two versions of a training sentence receive different scores.
 
-The development set has **30 synthetic questions**, each in three forms. Of these, 24 belong to the four topics and six are unrelated. The first four columns below count questions. The last three count individual messages. All results use the default cutoff of 0.20.
+The development set has **30 synthetic questions**, each in three forms. Of these, 24 belong to the four topics and six are unrelated. The first three scores count correct answers by form. The fourth counts questions answered correctly in all three forms. The remaining scores count individual messages. All results use the default cutoff of 0.20.
 
-| Model | Written /24 | Spoken /24 | Banglish /24 | All three /24 | No decision /72 | Wrong /72 | Reject unrelated /18 |
+| Model | Written /24 | Conversational /24 | Banglish /24 | All three /24 | No decision /72 | Wrong /72 | Reject unrelated /18 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Original | 13 | 12 | 0 | 0 | 47 | 0 | 18 |
 | Ridge | 16 | 13 | 15 | 11 | 28 | 0 | 17 |
 | Paired ridge | 16 | 13 | 15 | 11 | 27 | 1 | 17 |
 
-**Pairing did not improve three-way correctness here.** The extra answer from paired ridge was wrong. Open sample 3 to inspect a ferry question the model called Education. The original has no Latin-script support. Its zero on Banglish reflects a design limitation. All 30 question families are synthetic development examples, separate from training. No speaker or district was evaluated.
+**Pairing did not improve three-way correctness here.** Both ridge models got the same 11 questions right in all three forms. Paired ridge answered one extra in-scope message incorrectly. Open sample 3 to inspect a ferry question the model called Education. The original has no Latin-script support. Its zero on Banglish reflects a design limitation. All 30 question families are synthetic development examples, separate from training. The training examples and evaluation questions were AI-generated. Speakers have not independently verified the rewrites. These results cannot establish accuracy for a community or dialect.
 
 [Read the method, equations and limitations](METHODS.md) · [Inspect the input data](corpus.js) · [See the solver](engine.js)
+
+### What to investigate next
+
+Would training on several Banglish spellings help the model recognize an unfamiliar spelling? A useful test would keep all forms of each question together, ask two reviewers to check that the meaning stays the same and reserve fresh questions for evaluation. Compare gains and new errors at the same cutoff.
 
 ## Tune and evaluate a model
 
@@ -113,6 +129,7 @@ Use Node.js 20+ from this folder. No packages to install.
 ```sh
 node test.cjs
 node research.cjs
+node research.cjs --threshold 0.19
 node research.cjs --threshold 0.10
 node research.cjs --threshold 0.20 --json
 node holdout.cjs
@@ -124,7 +141,7 @@ node benchmark.cjs
 - **holdout.cjs** removes a whole training pair per fold and refits from scratch. Both ridge models get both scripts right in 32 of 64 folds. This is a separate test from the 30 question families.
 - **benchmark.cjs** keeps the earlier single-script regression check. Its prompts informed development.
 
-## Join the 15-minute pilot
+## Contribute to the lab
 
 Start with [five invented messages](CONTRIBUTING.md). No coding experience required. Students, freelancers and professionals are welcome.
 
@@ -140,6 +157,6 @@ Start with [five invented messages](CONTRIBUTING.md). No coding experience requi
 - **Developers** can change one spelling rule in a fork, rerun the same checks and report both gains and regressions. Try fresh questions before claiming the change generalizes.
 - **Interview prep** can start with a short write-up of what you tested, what failed and what you would try next. Link your own completed report, documentation or pull request on your résumé.
 
-We’re starting small. Tell us which part was useful, where you got stuck and what you want to build next. If enough people participate, we’ll use recurring feedback to choose a more complex project. The volunteer pilot is separate from the proposed fellowship.
+We’re starting small. Tell us which part was useful, where you got stuck and what you want to build next. If enough people participate, we’ll use recurring feedback to choose a more complex project.
 
 [Contribution guide and report template](CONTRIBUTING.md) · [MIT license](LICENSE)

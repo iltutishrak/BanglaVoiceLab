@@ -2,7 +2,7 @@
 
 ## Question
 
-Does encouraging paired training messages to produce similar outputs help classification survive a change in register and script? Each item has an intended topic and three text variants. We call the conversational rewrite “spoken” for brevity. All inputs are text. No audio processing, generative model or dialect identification is involved.
+Does encouraging paired training messages to produce similar outputs help classification survive a change in register and script? Each item has an intended topic and three text variants. The interface calls the everyday rewrite **Conversational Bangla**. The code and command-line reports use `spoken` for that text and `latin` for Banglish. All inputs are text. No audio processing, generative model or dialect identification is involved.
 
 ## Inputs and scope
 
@@ -53,6 +53,12 @@ For word $w$, the UI reports $f_c(x_{-w})-f_c(x)$ for the original leading class
 2. Report exact hits for each form and success on **all three** forms of a family. Matching incorrect answers never count as success. Report losses (correct written, missed spoken), recoveries, abstentions and wrong labels separately. A close call is not a successful rejection of an unrelated message.
 3. Use the same families for both model variants. Compare paired changes at family level. Never treat the three related messages as independent samples. A new dialect or geography claim needs a separately reviewed speaker sample with appropriate permission.
 4. Save the release commit, threshold, input hashes and output JSON. If you tune on failures, collect a fresh evaluation set for the next generalization claim. No private text belongs in an issue or repository.
+
+### Reproducing the landing page figure
+
+The research chart uses Paired ridge at a fixed cutoff of 0.20. Each box represents one in-scope synthetic question. A check requires three correct labels. At the default settings, Transport has 1 of 6, Education 2 of 6, Agriculture 3 of 6 and Shopping 5 of 6. This totals 11 of 24. The six unrelated questions are evaluated separately. Changing the interactive cutoff updates Experiment and Results while the chart keeps this reference point.
+
+Run `node research.cjs --threshold 0.20 --json` and inspect `runs.paired.items`. For each item with a nonnegative `target`, count it once if every entry in `results` has `correct` set to true. Group by target for the four rows. The tiny synthetic sample does not support a ranking of topics for real users.
 
 ### Paired leave-one-out
 

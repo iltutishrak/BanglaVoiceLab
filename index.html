@@ -10,21 +10,15 @@
     />
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23007761'/%3E%3Ccircle cx='18' cy='20' r='12' fill='%23ff6435'/%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2042%2042%22%20width%3D%2242%22%20height%3D%2242%22%20fill%3D%22none%22%20aria-hidden%3D%22true%22%3E%3Cg%20stroke%3D%22%2300665B%22%20stroke-width%3D%223.25%22%3E%3Cpath%20d%3D%22M3%2010H24C42%2010%2042%2034%2024%2034H17%22%2F%3E%3Cpath%20d%3D%22M3%2017H24C34%2017%2034%2027%2024%2027H3%22%2F%3E%3Cpath%20d%3D%22M10%206V37%22%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%226%22%20r%3D%223.4%22%20fill%3D%22%23B6532E%22%2F%3E%3C%2Fsvg%3E"
     />
     <link href="style.css" rel="stylesheet" />
   </head>
   <body id="home">
-    <header>
+    <a class="skiplink" href="#content" data-b="মূল অংশে যান">Skip to content</a><header>
       <div class="wrap bar">
         <a class="brand" href="#home" aria-label="Bangla Voice Lab home"
-          ><svg viewBox="0 0 46 44" width="43" height="42" aria-hidden="true">
-            <circle cx="32" cy="10" r="8" fill="#f46638" />
-            <path
-              d="M2 15Q14 4 25 16Q35 26 44 18L44 25Q34 33 21 22Q11 13 2 23ZM2 27Q12 19 21 27T44 30V37Q32 44 17 33Q10 29 2 35Z"
-              fill="#007961"
-            /></svg
-          ><span class="wordmark" data-b="বাংলা ভয়েস <b>ল্যাব</b>"
+          ><svg viewBox="0 0 42 42" width="42" height="42" fill="none" aria-hidden="true"><g stroke="#00665B" stroke-width="3.25"><path d="M3 10H24C42 10 42 34 24 34H17"/><path d="M3 17H24C34 17 34 27 24 27H3"/><path d="M10 6V37"/></g><circle cx="34" cy="6" r="3.4" fill="#B6532E"/></svg><span class="wordmark" data-b="বাংলা ভয়েস <b>ল্যাব</b>"
             >Bangla Voice <b>Lab</b></span
           ></a
         >
@@ -33,6 +27,20 @@
           ><a href="#benchmark" data-b="ফলাফল">Results</a><a href="#lab" data-b="শেখান">Teach</a
           ><a href="#contribute" data-b="যোগ দিন">Contribute</a>
         </nav>
+        <div class="tools">
+        <details id="guide">
+          <summary aria-controls="tabGuide">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8.3"/><path stroke-linecap="round" d="M7.6 7.5a2.4 2.4 0 1 1 4 1.8Q10 10.3 10 11.5m0 2.5v.1"/></svg>
+            <span data-b="সহায়িকা">Guide</span>
+          </summary>
+          <div id="tabGuide">
+            <h2 data-b="কোথায় কী করবেন">Where to start</h2>
+            <a href="#rewrite"><strong data-b="পরীক্ষা">Experiment</strong><span data-b="একই প্রশ্ন তিনভাবে লিখে ফল তুলনা করুন। শব্দ বাদ দিলে স্কোর কীভাবে বদলায় দেখুন।">Compare one question in three forms. Inspect a prediction or try your own wording.</span></a>
+            <a href="#benchmark"><strong data-b="ফলাফল">Results</strong><span data-b="কৃত্রিমভাবে তৈরি ৯০টি বার্তায় মডেলগুলোর ফল দেখুন। কতটা মিল দরকার তা বদলে দেখুন।">Compare the models on 90 synthetic messages. Adjust how close a match must be.</span></a>
+            <a href="#lab"><strong data-b="শেখান">Teach</strong><span data-b="মূল মডেলকে একটি বাংলা উদাহরণ শিখিয়ে নতুন বাক্য দিয়ে যাচাই করুন। অন্য ট্যাবের ফল বদলাবে না।">Give the original model a Bengali example and test a new sentence. Your changes stay in Teach.</span></a>
+            <a href="#contribute"><strong data-b="যোগ দিন">Contribute</strong><span data-b="কাজ বেছে নিন, ভুল জানান বা স্বেচ্ছাসেবী হিসেবে নাম লেখান।">Find a task, report a mistake or sign up to volunteer.</span></a>
+          </div>
+        </details>
         <button id="locale" lang="bn">
           <svg
             width="18"
@@ -47,25 +55,34 @@
             <path d="M2 12h20" /></svg
           ><span>বাংলা</span>
         </button>
+        </div>
       </div>
     </header>
-    <main>
-      <section class="wrap hero" id="intro">
-        <div class="intro">
-          <h1 data-b="একই কথা, <em>তিন রকম।</em>">One question,<br /><em>three ways.</em></h1>
-          <p
-            data-b="প্রমিত বাংলা, কথ্য বাংলা আর বাংলিশে একই প্রশ্ন লিখুন। মডেল কি প্রতিবার একই বিষয় বুঝতে পারবে?"
-          >
-            Try the same question in written Bangla, conversational Bangla and Banglish. Does the
-            model still recognize the topic?
-          </p>
+    <main id="content" tabindex="-1">
+      <section class="hero" id="intro">
+        <div class="wrap spread">
+          <div class="intro">
+            <div class="kicker" data-b="বাংলা ভাষা গবেষণা">Bangla language research</div>
+            <h1 data-b="একই প্রশ্ন,<br><em>তিন রকম।</em>">One question,<br><em>three ways.</em></h1>
+            <p data-b="প্রমিত বাংলা, কথ্য বাংলা আর বাংলিশে একই প্রশ্ন লিখলে এআই কি প্রতিবার বিষয়টি চিনতে পারে? এটাই আমাদের গবেষণার প্রশ্ন।">We test whether AI can recognize the same topic in written Bangla, conversational Bangla and Banglish.</p>
+            <div class="start"><a class="btn primary" href="#demo" data-b="পরীক্ষা করে দেখুন">Try the demo</a><a class="read" href="#research" data-b="গবেষণা দেখুন">Explore the research</a></div>
+          </div>
+          <div class="art" aria-hidden="true">
+            <img src="threads.svg" width="680" height="340" alt="">
+            <span class="term t1" lang="bn">আসন</span><span class="term t2" lang="bn">সিট</span><span class="term t3" lang="bn-Latn">seat</span>
+          </div>
         </div>
-        <img src="delta.svg" alt="" width="640" height="490" />
       </section>
-      <section id="rewrite" class="wrap">
+      <section class="wrap" id="rewrite">
+        <div class="labhead" id="demo" tabindex="-1">
+          <h2 data-b="ফল মিলিয়ে দেখুন">Compare the predictions</h2>
+          <div class="local"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span data-b="শুধু লেখা · আপনার ব্রাউজারেই চলে">Text only · Runs in your browser</span>
+          </div>
+        </div>
+        <p class="description" data-b="তিনটি ছোট মডেল লিখিত প্রশ্নের বিষয় চেনে। নমুনা দিয়ে শুরু করুন বা নিজে লিখুন।">Compare how three small models label a typed question by topic. Try an example or write your own.</p>
         <div class="modebar">
           <div id="modes"></div>
-          <div class="picker">
+          <div class="picker"><span class="synthetic" data-b="কৃত্রিম নমুনা">Synthetic sample</span>
             <button id="prev" type="button" aria-label="Previous sample">
               <svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" /></svg>
             </button>
@@ -96,6 +113,7 @@
               Compare versions
             </button>
           </div>
+          <p class="reading" id="reading" aria-live="polite" hidden></p>
           <div id="insight"></div>
         </form>
         <div id="notebook">
@@ -121,10 +139,123 @@
             Exports include your text. Nothing is submitted automatically.
           </p>
         </div>
+        <details class="guide" open>
+          <summary data-b="যেভাবে পরীক্ষা করবেন">A three-step walkthrough</summary>
+          <div class="steps">
+            <div>
+              <h3 data-b="০১   তুলনা করুন">01   Compare</h3>
+              <p data-b="১ নম্বর নমুনায় আগে মূল মডেল, তারপর জোড়া রিজ বাছুন। কোনটি বাংলিশ প্রশ্নের বিষয় চিনতে পারে?">Start with sample 1. Try Original, then Paired ridge. Which one recognizes the Banglish question?</p>
+            </div>
+            <div>
+              <h3 data-b="০২   বিশ্লেষণ করুন">02   Inspect</h3>
+              <p data-b="কথ্য বাংলার বিশ্লেষণ খুলুন। একটি শব্দ বেছে দেখুন সেটি বাদ দিলে সেরা বিষয়ের স্কোর কতটা বদলায়। এই স্কোর সম্ভাবনা নয়।">Inspect the conversational version. Select a word to see how removing it changes the leading topic’s score. The score is not a probability.</p>
+            </div>
+            <div>
+              <h3 data-b="০৩   নতুন প্রশ্ন লিখুন">03   Try a new question</h3>
+              <p data-b="নিজে লিখুন বেছে নিন। আগে সঠিক বিষয় ঠিক করুন। তিনটি রূপ লিখে তুলনা করুন। খাতায় রাখুন এবং আবার লোড করার আগে প্রতিবেদন নিন।">Choose Write your own. Pick the expected topic first, then type three versions and compare. Save the test and export your notes before reloading.</p>
+            </div>
+          </div>
+        </details>
+
+        <section id="research" tabindex="-1">
+          <div class="finding">
+            <div class="findingText">
+              <div class="kicker" data-b="কৃত্রিম প্রশ্নে মূল্যায়ন">Synthetic evaluation</div>
+              <h2 data-b="তিন রূপেই কতটি সঠিক?">How often are all three right?</h2>
+              <p data-b="চারটি বিষয়ের ২৪টি প্রশ্নের মধ্যে ১১টির তিনটি রূপেই জোড়া রিজ সঠিক বিষয় বেছেছে। প্রতিটি বিষয়ে ছয়টি করে প্রশ্ন ছিল।">Paired ridge got the topic right in all three forms for <strong>11 of 24</strong> questions. Each topic had six questions.</p>
+              <a href="#benchmark" data-b="প্রতিটি ফল দেখুন">See individual results</a>
+            </div>
+            <figure>
+              <figcaption data-b="জোড়া রিজ · শুরুর সীমা ০.২০">Paired ridge · Default cutoff 0.20</figcaption>
+              <ul id="breakdown"></ul>
+              <p data-b="প্রতি ঘরে একটি প্রশ্ন। টিক মানে তিনটি রূপই সঠিক।">Each box is one question. A check means all three were correct.</p>
+            </figure>
+          </div>
+          <p class="scope" data-b="এগুলো মডেল তৈরির সময় ব্যবহৃত কৃত্রিম প্রশ্ন। এই ফল কোনো এলাকার মানুষের ভাষা বোঝার মাপ নয়।">These are synthetic development questions. The results tell us how the models handled these examples, not how well they work for any community.</p>
+        </section>
+        <div class="research">
+          <div class="kicker" data-b="গবেষণা নোট">Research notes</div>
+          <section class="chapter">
+            <div><span class="index" aria-hidden="true">01</span>
+              <h2 data-b="ভাষা বদলালে কী বদলায়?">What changes in a rewrite?</h2>
+            </div>
+            <div><p data-b="১ নম্বর নমুনায় তিনবারই জানতে চাওয়া হয়েছে ভোরের ট্রেনে বসার জায়গা আছে কি না। আমরা সহজেই বুঝি বিষয়টি যাতায়াত। কিন্তু শব্দের অংশ মিলিয়ে দেখা মডেলটি এই যোগসূত্র হারিয়ে ফেলতে পারে।">The question in sample 1 is simple. Are there seats on the early morning train? A person can read all three versions as a request about transport. A model that matches bits of words can lose that connection.</p>
+              <div class="line">
+                <h3 data-b="প্রমিত বাংলা">Written Bangla</h3>
+                <p data-b="প্রমিত রূপে প্রশ্নটি হলো ‘ভোরের ট্রেনে কি আসন খালি আছে?’ এখানে ‘আসন’ ও ‘ট্রেনে’ শব্দ দুটি খেয়াল করুন।">The written question uses <span lang="bn">আসন</span> for “seat” and <span lang="bn">ট্রেনে</span> for “on the train.”</p>
+              </div>
+              <div class="line">
+                <h3 data-b="কথ্য বাংলা">Conversational Bangla</h3>
+                <p data-b="মুখের ভাষায় ‘আসন’ হয়েছে ‘সিট’, আর ‘ট্রেনে’ হয়েছে ‘ট্রেনটায়’। এতে প্রশিক্ষণের উদাহরণের সঙ্গে অক্ষরের মিল বদলে যায়। এখানে মুখের ভাষাও লিখে দিতে হয়। ল্যাবে অডিও ব্যবহার করা হয় না।">In the everyday version, <span lang="bn">সিট</span> replaces <span lang="bn">আসন</span> and <span lang="bn">ট্রেনে</span> becomes <span lang="bn">ট্রেনটায়</span>. Both changes affect which fragments match the training examples. All input is typed. The lab does not process speech.</p>
+              </div>
+              <div class="line">
+                <h3 data-b="বাংলিশ">Banglish</h3>
+                <p data-b="লাতিন হরফে বাংলা লিখলে তাকে এখানে বাংলিশ বলছি। এই প্রশ্নের ‘train’ শব্দটি প্রশিক্ষণের ‘dhaka theke train kokhon charbe’ বাক্যেও আছে। একটি প্রশ্ন সময় নিয়ে, অন্যটি আসন নিয়ে। তবু একই শব্দ থাকায় বিষয়টি চেনা সহজ হতে পারে।">Banglish uses Latin letters to write Bangla. Here, “train” also appears in the training example “dhaka theke train kokhon charbe”. A shared word can help even when the two questions ask for different information.</p>
+              </div>
+            </div>
+          </section>
+          <section class="chapter">
+            <div><span class="index" aria-hidden="true">02</span>
+              <h2 data-b="মডেল যেভাবে সিদ্ধান্ত নেয়">How the models decide</h2>
+            </div>
+            <div><p data-b="চারটি বিষয় হলো যাতায়াত, শিক্ষা, কৃষি ও কেনাকাটা। তিনটি মডেলই শব্দকে তিন ও চার অক্ষরের গুচ্ছে ভাগ করে। প্রশিক্ষণে কম বার্তায় দেখা গুচ্ছের ওজন বেশি।">The four topics are Transport, Education, Agriculture and Shopping. All three models look for short groups of characters. Groups that appear in fewer training messages carry more weight.</p>
+              <div class="line">
+                <h3 data-b="মূল মডেল">Original</h3>
+                <p data-b="প্রতি বিষয়ের সবচেয়ে কাছের তিনটি উদাহরণের মিল যোগ করা হয়। প্রশিক্ষণের ৬৪টি বাক্যই বাংলা হরফে লেখা। তাই এই মডেল বাংলিশ মেলাতে পারে না।">For each topic, the classifier adds up the similarities of the three closest examples. Its 64 training sentences use Bengali script only, so it cannot match Banglish.</p>
+              </div>
+              <div class="line">
+                <h3 data-b="রিজ">Ridge</h3>
+                <p data-b="একটি গুচ্ছ কোন বিষয়ের পক্ষে কতটা ইঙ্গিত দেয় তা শেখে এই মডেল। একই ৬৪টি বাক্যের সঙ্গে প্রতিটির লাতিন রূপও ব্যবহার করে। ওজন খুব বেশি হলে তার জন্য বাড়তি খরচ ধরা হয়।">This model learns how strongly each fragment points to each topic. It trains on the same 64 sentences plus a Latin rendering of each one. A penalty keeps the learned weights from growing too large.</p>
+              </div>
+              <div class="line">
+                <h3 data-b="জোড়া রিজ">Paired ridge</h3>
+                <p data-b="প্রশিক্ষণের তথ্য একই থাকে। তবে প্রতিটি জোড়ার দুই রূপের স্কোরে পার্থক্য হলে বাড়তি খরচ ধরা হয়। দুই রিজ মডেল তুলনা করে দেখা যায় এই নিয়ম নতুন বাক্যে কতটা কাজে দেয়।">The training data stays fixed. An extra penalty discourages differences between the scores for each pair. Comparing the two ridge models tests whether this constraint helps on new rewrites.</p>
+              </div><p data-b="মিল কম হলে <strong>মিল নেই</strong> দেখাতে পারে। যথেষ্ট মিল থাকলেও দ্বিতীয় স্কোর সেরা ধনাত্মক স্কোরের অন্তত ৮৬% হলে <strong>কাছাকাছি</strong> দেখায়। কোনো ক্ষেত্রেই বিষয় বেছে নেওয়া হয় না।">A weak match can produce <strong>No match</strong>. With enough similarity, a second score at least 86% of the leading positive score produces a <strong>Close call</strong>. Neither assigns a topic.</p><a href="https://github.com/iltutishrak/BanglaVoiceLab/blob/main/METHODS.md" data-b="সূত্র ও মডেলের বিবরণ পড়ুন">Read the full method</a>
+            </div>
+          </section>
+          <section class="chapter">
+            <div><span class="index" aria-hidden="true">03</span>
+              <h2 data-b="জোড়া দিয়ে শেখালে কি লাভ হয়?">Does pairing help?</h2>
+            </div>
+            <div>
+              <div class="kicker" data-b="কৃত্রিম প্রশ্নে মূল্যায়ন · মিলের সীমা ০.২০">Synthetic evaluation · Default cutoff 0.20</div><p data-b="কৃত্রিমভাবে তৈরি ৩০টি প্রশ্নের ২৪টি চারটি বিষয়ের মধ্যে পড়ে। বাকি ছয়টি অন্য বিষয়ের। প্রতিটির তিনটি রূপ মিলিয়ে মোট ৯০টি বার্তা। প্রথম সংখ্যাটি তিন রূপেই সঠিক হওয়া প্রশ্নের হিসাব। শেষ দুটি সংখ্যা আলাদা বার্তার হিসাব। অপ্রাসঙ্গিক বার্তায় শুধু ‘মিল নেই’ সঠিক।">Of 30 synthetic questions, 24 cover the four topics and six fall outside them. Each appears in three forms, for 90 messages in total. The first score counts questions that got three correct labels. The last two count individual messages. Only “No match” counts as a correct rejection.</p>
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col" data-b="মডেল">Model</th>
+                    <th scope="col" data-b="তিনটিই সঠিক">All three correct</th>
+                    <th scope="col" data-b="ভুল বিষয়">Wrong topic</th>
+                    <th scope="col" data-b="অপ্রাসঙ্গিক বাদ">Unrelated rejected</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row" data-b="মূল মডেল">Original</th><td data-b="০ / ২৪">0 / 24</td><td data-b="০ / ৭২">0 / 72</td><td data-b="১৮ / ১৮">18 / 18</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" data-b="রিজ">Ridge</th><td data-b="১১ / ২৪">11 / 24</td><td data-b="০ / ৭২">0 / 72</td><td data-b="১৭ / ১৮">17 / 18</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" data-b="জোড়া রিজ">Paired ridge</th><td data-b="১১ / ২৪">11 / 24</td><td data-b="১ / ৭২">1 / 72</td><td data-b="১৭ / ১৮">17 / 18</td>
+                  </tr>
+                </tbody>
+              </table><p data-b="দুই রিজ মডেলই একই ১১টি প্রশ্নের তিনটি রূপ ঠিক চিনেছে। জোড়া রিজ একটি ক্ষেত্রে সিদ্ধান্ত না নেওয়ার বদলে ভুল বিষয় বেছেছে। মূল মডেল ৭২টি প্রাসঙ্গিক বার্তার ৪৭টিতে সিদ্ধান্ত নেয়নি। বাকিগুলো ঠিক ছিল।">Both ridge models got the same 11 questions right in all three forms. With pairing, one previously unanswered message received a wrong label. The original made no wrong topic assignments, but left 47 of the 72 in-scope messages unanswered.</p><a href="#benchmark" data-b="প্রশ্ন ধরে ফলাফল দেখুন">Explore results by question</a>
+            </div>
+          </section>
+          <section class="chapter">
+            <div><span class="index" aria-hidden="true">04</span>
+              <h2 data-b="সীমাবদ্ধতা ও পরবর্তী প্রশ্ন">Limits and next steps</h2>
+            </div>
+            <div><p data-b="প্রশিক্ষণের উদাহরণ ও পরীক্ষার প্রশ্ন এআই দিয়ে বানানো। রূপ বদলালেও অর্থ ঠিক আছে কি না, তা ভাষাভাষীরা স্বাধীনভাবে যাচাই করেননি। মডেল তৈরির সময় গবেষকেরা প্রশ্নগুলো দেখেছেন। এই ফল থেকে কোনো অঞ্চল, উপভাষা বা জনগোষ্ঠী নিয়ে সিদ্ধান্ত নেওয়া যায় না।">AI generated the training examples and test questions. Speakers have not independently checked whether the rewrites preserve meaning. Developers saw these questions while working on the models. These numbers cannot tell us how well the models work for a region, dialect or group of people.</p>
+              <h3 data-b="পরবর্তী গবেষণার প্রশ্ন">What if we taught more spellings?</h3>
+              <p data-b="একই শব্দের একাধিক বাংলিশ বানান শেখালে কি নতুন বানান চিনতে সুবিধা হবে? পরের পরীক্ষায় দুজন পর্যালোচক প্রতিটি রূপের অর্থ যাচাই করতে পারেন। একই প্রশ্নের সব রূপ একসঙ্গে রেখে নতুন কিছু প্রশ্ন শুধু মূল্যায়নের জন্য আলাদা রাখা যায়। একই প্রশ্নে দুই মডেলের উন্নতি ও নতুন ভুল দুটোই জানাতে হবে।">Would training on several Banglish spellings of a word help with unseen spellings? Two reviewers could check each rewrite for meaning. We could keep all forms of each question together and reserve fresh questions for evaluation. Compare both models on the same inputs and report new errors alongside gains.</p><a href="#contribute" data-b="নতুন প্রশ্ন পরীক্ষায় অংশ নিন">Help test the next set of questions</a>
+            </div>
+          </section>
+        </div>
       </section>
       <section id="benchmark" class="wrap" hidden>
-        <div class="kicker" data-b="তুলনামূলক ফলাফল">Benchmark</div>
-        <h2 data-b="কোন মডেল কতটা সামলায়?">Where do the models slip?</h2>
+        <div class="kicker" data-b="কৃত্রিম প্রশ্নে মূল্যায়ন">Synthetic evaluation</div>
+        <h1 class="pageTitle" data-b="কোন মডেল কতটা সামলায়?">Where do the models slip?</h1>
         <p
           class="lede"
           data-b="কৃত্রিমভাবে তৈরি ৩০টি প্রশ্নের ৯০টি রূপ। সব মডেল একই বার্তা পায়। এগুলো পরীক্ষামূলক উদাহরণ, কোনো অঞ্চলের মানুষের ফলাফল নয়।"
@@ -135,7 +266,7 @@
         <div class="tune">
           <div>
             <label for="cutoff" data-b="ন্যূনতম মিল">Minimum similarity</label>
-            <output id="level" for="cutoff"></output>
+            <output id="level" for="cutoff" aria-live="polite"></output>
             <p
               class="small"
               data-b="সীমা বাড়ালে দুই রিজ মডেল কম উত্তর দিতে পারে। মূল মডেলের সীমা ০.২০।"
@@ -183,13 +314,13 @@
       <section id="lab" class="band" hidden>
         <div class="wrap">
           <div class="kicker" data-b="শেখানোর জায়গা">Teaching sandbox</div>
-          <h2 data-b="মূল মডেলকে শেখান">Teach the original model</h2>
+          <h1 class="pageTitle" data-b="মূল মডেলকে শেখান">Teach the original model</h1>
           <p
             class="lede"
             data-b="বাংলায় একটি বাক্য লিখুন। ভুল হলে সঠিক বিষয়টি শেখান। এখানে যা বদলাবেন তা ওপরের পরীক্ষার ফল পাল্টাবে না।"
           >
             Type a Bengali message and teach the classifier one new example. Changes here never
-            affect the comparison above.
+            affect the comparison in Experiment or Results.
           </p>
           <div class="bench">
             <div class="input">
@@ -263,13 +394,11 @@
         <div class="wrap">
           <div>
             <div class="kicker" data-b="অংশ নিন">Contribute</div>
-            <h2 data-b="স্বেচ্ছাসেবী হিসেবে যোগ দিন">Join the pilot</h2>
+            <h1 class="pageTitle" data-b="গবেষণায় অংশ নিন">Contribute to the lab</h1>
             <p
-              data-b="শিক্ষার্থী ও পেশাজীবী সবাই অংশ নিতে পারেন। আপনার এলাকার ভাষায় পাঁচটি বার্তা বানিয়ে পরীক্ষা করুন। প্রায় ১৫ মিনিট লাগবে। নিজের অবদানের লিংক জীবনবৃত্তান্তে দিতে পারেন।"
+              data-b="বার্তা পরীক্ষা করুন, ভাষা পর্যালোচনা করুন বা ফলাফল যাচাই করুন। নাম না লিখিয়েও অবদান রাখতে পারেন। শুধু নিজের বানানো, প্রকাশযোগ্য উদাহরণ ব্যবহার করুন।"
             >
-              Students and professionals can start with five short messages. For a deeper challenge,
-              collect five sets of rewrites and explain one failure. Link your own reports or code
-              on your résumé.
+              Try a short test, review a rewrite or reproduce a result. You can contribute without signing up. Use only invented examples that you are comfortable sharing publicly.
             </p>
             <p
               class="caution"
@@ -300,52 +429,30 @@
           </div>
         </div>
       </section>
-      <section class="wrap fellowship" id="fellowship" hidden>
-        <div>
-          <div class="kicker" data-b="প্রস্তাবিত পাইলট">Proposed pilot</div>
-          <h2 data-b="বাংলা ভয়েস ল্যাব ফেলোশিপ">Bangla Voice Lab Fellowship</h2>
-          <p
-            class="lede"
-            data-b="বাংলাদেশের শিক্ষার্থী ও স্বেচ্ছাসেবী মেন্টরদের জন্য প্রস্তাবিত ছয় সপ্তাহের অনলাইন কর্মসূচি। এখনো আবেদন নেওয়া শুরু হয়নি।"
-          >
-            A proposed six-week online program for students in Bangladesh and volunteer mentors.
-            Applications haven’t opened yet.
-          </p>
-        </div>
-        <div class="plan">
-          <article>
-            <b data-b="প্রথম ও দ্বিতীয় সপ্তাহ">Weeks 1–2</b>
-            <h3 data-b="মানুষের কথা শুনুন">Listen to speakers</h3>
-            <p
-              data-b="বিভিন্ন অঞ্চলের মানুষের কাছ থেকে অনুমতি নিয়ে একই প্রশ্ন করার ভিন্ন ভিন্ন ধরন সংগ্রহ করুন।"
-            >
-              Ask speakers from different regions how they phrase the same question. Get permission
-              before collecting examples.
-            </p>
-          </article>
-          <article>
-            <b data-b="তৃতীয় ও চতুর্থ সপ্তাহ">Weeks 3–4</b>
-            <h3 data-b="মডেলের দুর্বলতা খুঁজুন">Find where the model fails</h3>
-            <p
-              data-b="নতুন বার্তা দিয়ে মডেলটি পরীক্ষা করুন। কোথায় ভুল হচ্ছে তা লিখে রাখুন এবং প্রশিক্ষণের উদাহরণ উন্নত করুন।"
-            >
-              Test the classifier on unseen messages, document recurring mistakes, and improve the
-              training examples.
-            </p>
-          </article>
-          <article>
-            <b data-b="পঞ্চম ও ষষ্ঠ সপ্তাহ">Weeks 5–6</b>
-            <h3 data-b="ফলাফল দেখান">Show what changed</h3>
-            <p
-              data-b="আগের ও পরের ফলাফল তুলনা করুন। একটি ডেমো তৈরি করুন এবং মডেলের সীমাবদ্ধতা জানান।"
-            >
-              Compare results on the same test set, share a working demo, and explain which problems
-              remain.
-            </p>
-          </article>
-        </div>
+      <section class="wrap" id="tasks" hidden>
+        <section class="chapter">
+          <div><span class="index" aria-hidden="true">01</span>
+            <h2 data-b="পাঁচটি বার্তা যাচাই করুন">Test five messages</h2>
+          </div>
+          <div><p data-b="শেখান অংশে উদাহরণ যোগ করার আগে প্রতি বিষয়ে একটি করে ও অন্য বিষয়ে একটি বানানো বার্তা দিন। প্রত্যাশিত বিষয়, ফলাফল ও মডেল যে কথাটি ধরতে পারেনি তা লিখে রাখুন।">In Teach, try one invented message for each topic and one unrelated message before adding examples. Record what you expected, what happened and one phrase the model missed.</p><a href="#lab" data-b="শেখান খুলুন">Open Teach</a>
+          </div>
+        </section>
+        <section class="chapter">
+          <div><span class="index" aria-hidden="true">02</span>
+            <h2 data-b="ভাষা পর্যালোচনা করুন">Review the language</h2>
+          </div>
+          <div><p data-b="একটি নমুনার তিনটি রূপ তুলনা করুন। অর্থ বদলে গেলে পার্থক্যটি বুঝিয়ে আপনার কাছে স্বাভাবিক শোনায় এমন ভাষা প্রস্তাব করুন। ব্যক্তিগত তথ্য বাদ দিন।">Compare the three versions of one sample. If a rewrite changes the meaning, explain the difference and suggest wording that sounds natural to you. Leave out identifying details.</p><a href="#rewrite" data-b="তুলনা করুন">Compare versions</a>
+          </div>
+        </section>
+        <section class="chapter">
+          <div><span class="index" aria-hidden="true">03</span>
+            <h2 data-b="ফলাফল যাচাই করুন">Reproduce a result</h2>
+          </div>
+          <div><p data-b="প্রশ্ন ও মডেল একই রেখে ফলাফল অংশে মিলের সীমা ০.২০ থেকে ০.১০ করুন। ৮ ও ২৬ নম্বর দেখুন। সেটিংস ও প্রকল্পের সংস্করণসহ একটি উন্নতি ও একটি নতুন ভুল জানান। পুল রিকোয়েস্টে নির্দেশিকার সংশোধন বা নতুন পরীক্ষাও দিতে পারেন।">Keep the questions and model fixed. Lower the cutoff from 0.20 to 0.10 in Results. Check samples 8 and 26. Report one gain and one new error with the settings and project version. You can also propose a documentation fix or a test in a pull request.</p><a href="https://github.com/iltutishrak/BanglaVoiceLab/blob/main/CONTRIBUTING.md" data-b="অবদানের নির্দেশিকা ও প্রতিবেদনের নমুনা">Contribution guide and report template</a>
+          </div>
+        </section>
       </section>
-    </main>
+      </main>
     <footer class="wrap">
       <span data-b="সব পরীক্ষা আপনার ব্রাউজারেই চলে।">Runs locally in your browser</span>
       <div>

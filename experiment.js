@@ -4,7 +4,7 @@
   const ids = ["baseline", "plain", "paired"],
     views = ["written", "spoken", "latin"];
   let custom = false,
-    slot = 7,
+    slot = 0,
     selected = "paired",
     cutoff = 0.2,
     focus = 1,
@@ -25,7 +25,7 @@
   const topic = (t) => (t === -1 ? tr("Outside the four topics", "অন্য বিষয়") : topics[t][bn]);
   const models = () => tr(["Original", "Ridge", "Paired ridge"], ["মূল মডেল", "রিজ", "জোড়া রিজ"]);
   const forms = () =>
-    tr(["Written Bangla", "Spoken Bangla", "Banglish"], ["প্রমিত বাংলা", "কথ্য বাংলা", "বাংলিশ"]);
+    tr(["Written Bangla", "Conversational Bangla", "Banglish"], ["প্রমিত বাংলা", "কথ্য বাংলা", "বাংলিশ"]);
   const msg = (r) =>
     r.status === "reject"
       ? tr("No match", "মিল নেই")
@@ -82,21 +82,48 @@
   let inspecting = false;
   function navigate() {
     const hash = location.hash.slice(1),
-      section = ["benchmark", "lab", "contribute", "fellowship"].includes(hash) ? hash : "rewrite";
-    for (const id of ["rewrite", "intro", "benchmark", "lab", "fellowship", "contribute"]) {
-      const destination = id === "intro" ? "rewrite" : id === "fellowship" ? "contribute" : id;
+      section = hash === "fellowship" ? "contribute" : ["benchmark", "lab", "contribute"].includes(hash) ? hash : "rewrite";
+    for (const id of ["rewrite", "intro", "benchmark", "lab", "tasks", "contribute"]) {
+      const destination = id === "intro" ? "rewrite" : id === "tasks" ? "contribute" : id;
       $(id).hidden = destination !== section;
     }
     for (const link of document.querySelectorAll("nav a")) {
-      if (link.hash === "#" + (section === "fellowship" ? "contribute" : section))
+      if (link.hash === "#" + section)
         link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
     }
+    $("guide").open = false;
+    if (hash === "demo" || hash === "research") {
+      $(hash).focus({ preventScroll: true });
+      $(hash).scrollIntoView({ block: "start" });
+      return;
+    }
+    if (hash && !$("caseChoice").matches(":focus")) $("content").focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
   }
+  document.querySelector(".skiplink").onclick = (event) => {
+    event.preventDefault();
+    $("content").focus();
+    $("content").scrollIntoView();
+  };
+  document.addEventListener("click", (event) => {
+    if (!$("guide").contains(event.target) || event.target.closest("#tabGuide a")) {
+      $("guide").open = false;
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && $("guide").open) {
+      $("guide").open = false;
+      $("guide").querySelector("summary").focus();
+    }
+  });
+  $("guide").addEventListener("focusout", (event) => {
+    if (event.relatedTarget && !$("guide").contains(event.relatedTarget)) $("guide").open = false;
+  });
   window.addEventListener("hashchange", navigate);
   navigate();
   function configure() {
+    document.querySelector(".brand").setAttribute("aria-label", tr("Bangla Voice Lab home","বাংলা ভয়েস ল্যাবের মূল পাতা"));
     inspecting = false;
     $("insight").hidden = true;
     $("notebook").hidden = !custom;
@@ -192,6 +219,7 @@
   }
   function invalidate() {
     last = null;
+    $("reading").hidden = true;
     $("saveCase").disabled = true;
     $("feedback").textContent = "";
     inspecting = false;
@@ -217,6 +245,22 @@
       return;
     }
     last = lab.trial(g, lab.models[selected], cutoff, true);
+    // Keep the explanation tied to the active model and decision rule.
+    const reading = $("reading");
+    reading.hidden = custom || slot !== 0;
+    if (!reading.hidden) {
+      const middle = last[1];
+      const same = last.every((r) => r.correct);
+      const intro = tr("Each question asks if the early train has seats available. ", "তিনটি প্রশ্নেই জানতে চাওয়া হয়েছে ভোরের ট্রেনে আসন খালি আছে কি না। ");
+      const why = selected === "baseline"
+        ? tr("The original model finds a close match only for written Bangla. Its training examples use Bengali script only.", "মূল মডেল এখানে শুধু প্রমিত রূপটি চিনেছে। এর প্রশিক্ষণে বাংলিশ উদাহরণ নেই।")
+        : same
+          ? tr("All three match closely enough for the model to label them Transport.", "তিনটি রূপেই মিল এখন যথেষ্ট। তিনটিতেই বিষয় ঠিক এসেছে।")
+          : tr("The model skips the conversational version because its closest match scores ", "কথ্য রূপটির সঙ্গে সবচেয়ে কাছের উদাহরণের মিল ") + num(middle.support, 3) +
+            tr(", below the ", "। এটি ") + num(cutoff, 2) +
+            tr(" cutoff.", " সীমার নিচে। অর্থ এক হলেও মডেল তাই এই রূপটির বিষয় বেছে নেয় না।");
+      reading.textContent = intro + why;
+    }
     const successes = last.filter((r) => r.correct).length;
     $("verdict").textContent =
       tr("Expected ", "সঠিক বিষয় ") +
@@ -369,10 +413,27 @@
       "✓ সঠিক     – সিদ্ধান্ত নেই     × ভুল বিষয়। অপ্রাসঙ্গিক প্রশ্নে মিল না পেলেই সঠিক।",
     );
   }
+  // This overview always describes the published default settings, independent
+  // of the visitor's interactive slider and personal examples.
+  const reference = lab.report(lab.cases, 0.20).runs.paired.items;
+  function drawOverview() {
+    $("breakdown").replaceChildren(...[0, 1, 2, 3].map((category) => {
+      const flags = reference.filter(item => item.target === category)
+        .map(item => item.results.every(result => result.correct));
+      const li = make("li");
+      const strip = make("span", "strip");
+      strip.setAttribute("aria-hidden", "true");
+      for (const hit of flags) strip.append(make("span", hit ? "pass" : "", hit ? "✓" : ""));
+      li.append(make("span", "", topic(category)), strip,
+        make("strong", "", ratio(flags.filter(Boolean).length, flags.length)));
+      return li;
+    }));
+  }
   function board() {
     const data = lab.report(lab.cases, cutoff),
       runs = Object.values(data.runs);
     $("level").textContent = num(cutoff, 2);
+    $("cutoff").setAttribute("aria-valuetext", num(cutoff, 2));
     $("scores").replaceChildren(
       ...runs.map(({ summary: s, items }, i) => {
         const card = make("section", "scorecard"),
@@ -500,8 +561,10 @@
     download(lab.report(notes, cutoff), "bangla-voice-lab-field-notes.json");
   $("locale").addEventListener("click", () => {
     configure();
+    drawOverview();
     board();
   });
+  drawOverview();
   configure();
   board();
 })();
