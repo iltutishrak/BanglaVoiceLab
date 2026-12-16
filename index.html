@@ -6,7 +6,7 @@
     <title>BanglaAI — বাংলা ভাষার জন্য এআই</title>
     <meta
       name="description"
-      content="Experiment with Bengali text classification, explore a starter dataset and learn about the BanglaAI fellowship pilot."
+      content="Compare three local models on the same question in standard Bangla, conversational Bangla and Banglish."
     />
     <link
       rel="icon"
@@ -27,9 +27,9 @@
           >Bangla<span>AI</span></a
         >
         <nav>
-          <a href="#lab" data-b="ভাষা ল্যাব">Language lab</a
-          ><a href="#fellowship" data-b="ফেলোশিপ">Fellowship</a
-          ><a href="#contribute" data-b="অংশ নিন">Contribute</a>
+          <a href="#rewrite" data-b="পরীক্ষা">Rewrite lab</a
+          ><a href="#benchmark" data-b="ফলাফল">Benchmark</a><a href="#lab" data-b="শেখান">Teach</a
+          ><a href="#contribute" data-b="যোগ দিন">Contribute</a>
         </nav>
         <button id="locale" lang="bn">
           <svg
@@ -50,30 +50,151 @@
     <main>
       <section class="wrap hero">
         <div class="intro">
-          <h1 data-b="বাংলা ভাষার জন্য <em>এআই।</em>">Building AI<br />for <em>Bangla.</em></h1>
+          <h1 data-b="একই কথা।<br><em>নানা রকম বাংলা।</em>">
+            Same meaning.<br /><em>Different Bangla.</em>
+          </h1>
           <p
-            data-b="আপনার মুখের ভাষা এআই কতটা বোঝে? এই ওপেন সোর্স ল্যাবে নিজেই পরীক্ষা করুন। কোড লেখা জানতে হবে না।"
+            data-b="প্রমিত বাংলা, কথ্য বাংলা আর বাংলিশে একই প্রশ্ন করুন। কোন শব্দে এআইয়ের উত্তর বদলায়, নিজেই দেখুন।"
           >
-            An open-source lab for testing how AI handles the Bangla you speak every day. No coding
-            needed.
+            Test the same question in written Bangla, everyday speech and Banglish. See which words
+            change an AI model’s answer.
           </p>
           <div class="actions">
-            <a class="btn primary" href="#lab" data-b="ল্যাব দেখুন">Try the lab</a
+            <a class="btn primary" href="#rewrite" data-b="ল্যাব দেখুন">Run an experiment</a
             ><a class="btn outline" href="#contribute" data-b="যোগ দিন">Join the pilot</a>
           </div>
         </div>
         <img src="delta.svg" alt="" width="640" height="490" />
       </section>
-      <section id="lab" class="band">
+      <section class="band" id="rewrite">
         <div class="wrap">
-          <div class="kicker" data-b="ভাষা ল্যাব">Language lab</div>
-          <h2 data-b="কথাটা কী নিয়ে?">What’s the topic?</h2>
+          <div class="kicker" data-b="ভাষা বদলের পরীক্ষা">Rewrite lab</div>
+          <h2 data-b="একই কথা, লেখার তিনটি ধরন।">One question, three ways.</h2>
           <p
             class="lede"
-            data-b="বাংলায় একটি বার্তা লিখুন অথবা কোনো উদাহরণ বেছে নিন। মডেলটি চারটি বিষয়ের সঙ্গে বার্তাটি মিলিয়ে দেখবে।"
+            data-b="একই প্রশ্ন একটু ঘুরিয়ে লিখলে মডেল কি বিষয়টি ধরতে পারে? একটি নমুনা বেছে নিন বা নিজের তিনটি বাক্য লিখুন।"
           >
-            Type a message in Bangla or try an example. A small model compares it with four everyday
-            topics.
+            When the wording changes, does the model still recognize the topic? Pick a sample or
+            write three versions of your own.
+          </p>
+          <div class="modebar">
+            <div id="modes"></div>
+            <div class="picker">
+              <label for="caseChoice" data-b="নমুনা">Sample</label
+              ><select id="caseChoice"></select>
+            </div>
+          </div>
+          <form id="experiment">
+            <div class="worktop">
+              <div>
+                <label for="target" data-b="সঠিক বিষয়">Expected topic</label
+                ><select id="target"></select>
+              </div>
+              <div>
+                <label for="which" data-b="মডেল">Model</label
+                ><select id="which"></select>
+              </div>
+            </div>
+            <div class="triptych" id="three"></div>
+            <div class="runline">
+              <div id="verdict" role="status"></div>
+              <button type="submit" id="run" class="btn primary" data-b="তুলনা করুন">
+                Compare versions
+              </button>
+            </div>
+            <div id="insight"></div>
+          </form>
+          <div class="record">
+            <div>
+              <h3 data-b="নিজের পরীক্ষার খাতা">Your field notes</h3>
+              <p id="progress"></p>
+            </div>
+            <div class="actions">
+              <button id="saveCase" class="btn primary" data-b="খাতায় রাখুন">Save test</button
+              ><button id="dropCase" class="btn outline" data-b="শেষটি সরান">Undo save</button
+              ><button id="saveNotes" class="btn outline" data-b="প্রতিবেদন নিন">
+                Export tests
+              </button>
+            </div>
+          </div>
+          <p id="feedback" role="status"></p>
+          <p
+            class="small"
+            data-b="শুধু নিজের বানানো বাক্য ব্যবহার করুন। ব্যক্তিগত তথ্য দেবেন না। আবার লোড করলে খাতা মুছে যাবে। ডাউনলোড করা ফাইলে আপনার লেখা থাকবে।"
+          >
+            Use invented examples without personal details. Notes stay in this tab until reload.
+            Exports include your text. Nothing is submitted automatically.
+          </p>
+        </div>
+      </section>
+      <section id="benchmark" class="wrap">
+        <div class="kicker" data-b="তুলনামূলক ফলাফল">Benchmark</div>
+        <h2 data-b="কোন মডেল কতটা সামলায়?">Where do the models slip?</h2>
+        <p
+          class="lede"
+          data-b="কৃত্রিমভাবে তৈরি ৩০টি প্রশ্নের ৯০টি রূপ। সব মডেল একই বার্তা পায়। এগুলো পরীক্ষামূলক উদাহরণ, কোনো অঞ্চলের মানুষের ফলাফল নয়।"
+        >
+          Thirty synthetic questions, each in three forms. Every model sees the same 90 messages.
+          This is a development check, not a measure of how any community speaks.
+        </p>
+        <div class="tune">
+          <div>
+            <label for="cutoff" data-b="ন্যূনতম মিল">Minimum similarity</label>
+            <output id="level" for="cutoff"></output>
+            <p
+              class="small"
+              data-b="সীমা বাড়ালে দুই রিজ মডেল কম উত্তর দিতে পারে। মূল মডেলের সীমা ০.২০।"
+            >
+              Raise the cutoff to make both ridge models more selective. The original stays at 0.20.
+            </p>
+          </div>
+          <div class="rangebox">
+            <input id="cutoff" type="range" min="5" max="60" step="1" value="20" /><button
+              type="button"
+              id="resetCut"
+              data-b="আগের মান"
+            >
+              Reset
+            </button>
+          </div>
+        </div>
+        <div id="scores"></div>
+        <div class="matrix">
+          <div class="inputHead">
+            <h3 data-b="প্রশ্ন ধরে ফলাফল">Results by question</h3>
+            <select id="mapModel" aria-label="Results model"></select>
+          </div>
+          <p
+            class="small"
+            data-b="একটি ঘর বাছলে মূল বাক্য ও মডেলের বিশ্লেষণ দেখতে পাবেন। প্রতিটি ঘরে প্রমিত, কথ্য ও বাংলিশের ফল যথাক্রমে দেখানো হয়েছে।"
+          >
+            Open any tile to inspect the wording. Each shows written, spoken and Banglish outcomes
+            in that order.
+          </p>
+          <div id="caseMap"></div>
+          <div id="mapKey" class="small"></div>
+        </div>
+        <div class="benchfoot">
+          <p class="small" id="benchNote"></p>
+          <button class="btn outline" id="downloadBench" data-b="ফলাফল নিন">
+            Download results
+          </button>
+        </div>
+        <details id="methods">
+          <summary data-b="মডেল আর মাপকাঠি কীভাবে কাজ করে?">How the experiment works</summary>
+          <div id="methodCopy"></div>
+        </details>
+      </section>
+      <section id="lab" class="band">
+        <div class="wrap">
+          <div class="kicker" data-b="শেখানোর জায়গা">Teaching sandbox</div>
+          <h2 data-b="মূল মডেলকে শেখান">Teach the original model</h2>
+          <p
+            class="lede"
+            data-b="বাংলায় একটি বাক্য লিখুন। ভুল হলে সঠিক বিষয়টি শেখান। এখানে যা বদলাবেন তা ওপরের পরীক্ষার ফল পাল্টাবে না।"
+          >
+            Type a Bengali message and teach the classifier one new example. Changes here never
+            affect the comparison above.
           </p>
           <div class="bench">
             <div class="input">
@@ -196,8 +317,9 @@
             <p
               data-b="শিক্ষার্থী ও পেশাজীবী সবাই অংশ নিতে পারেন। আপনার এলাকার ভাষায় পাঁচটি বার্তা বানিয়ে পরীক্ষা করুন। প্রায় ১৫ মিনিট লাগবে। নিজের অবদানের লিংক জীবনবৃত্তান্তে দিতে পারেন।"
             >
-              At university or working? Try five made-up messages in the Bangla you use at home. It
-              takes about 15 minutes. You can link to your own contributions on your résumé.
+              Students and professionals can start with five short messages. For a deeper challenge,
+              collect five sets of rewrites and explain one failure. Link your own reports or code
+              on your résumé.
             </p>
             <p
               class="caution"
@@ -229,6 +351,9 @@
       <strong>BanglaAI</strong><a href="#home" data-b="শুরুতে ফিরুন">Back to top</a>
     </footer>
     <script src="model.js"></script>
+    <script src="corpus.js"></script>
+    <script src="engine.js"></script>
     <script src="app.js"></script>
+    <script src="experiment.js"></script>
   </body>
 </html>

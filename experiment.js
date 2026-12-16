@@ -1,0 +1,453 @@
+// All participant-entered strings are rendered with textContent. Exports are explicit and local.
+(() => {
+  const lab = RewriteLab;
+  const ids = ["baseline", "plain", "paired"],
+    views = ["written", "spoken", "latin"];
+  let custom = false,
+    slot = 7,
+    selected = "paired",
+    cutoff = 0.2,
+    focus = 1,
+    last = null;
+  let mapModel = "paired";
+  const notes = [],
+    draft = ["", "", ""];
+  let draftTopic = "";
+  const make = (tag, cls, value) => {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (value != null) el.textContent = value;
+    return el;
+  };
+  const num = (n, d = 0) =>
+    n.toLocaleString(bn ? "bn" : "en", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const ratio = (x, n) => num(x) + " / " + num(n);
+  const topic = (t) => (t === -1 ? tr("Outside the four topics", "অন্য বিষয়") : topics[t][bn]);
+  const models = () => tr(["Original", "Ridge", "Paired ridge"], ["মূল মডেল", "রিজ", "জোড়া রিজ"]);
+  const forms = () =>
+    tr(["Written Bangla", "Spoken Bangla", "Banglish"], ["প্রমিত বাংলা", "কথ্য বাংলা", "বাংলিশ"]);
+  const msg = (r) =>
+    r.status === "reject"
+      ? tr("No match", "মিল নেই")
+      : r.status === "tie"
+        ? tr("Close call", "কাছাকাছি")
+        : topic(r.label);
+  const errors = {
+    topic: ["Choose an expected topic.", "সঠিক বিষয় বেছে নিন।"],
+    input: [
+      "Use Bengali script for the first two, Latin letters for Banglish, and at least one topic word in each.",
+      "প্রথম দুটিতে বাংলা হরফ ও বাংলিশে ইংরেজি হরফ ব্যবহার করুন। প্রতিটিতে বিষয়ের একটি শব্দ রাখুন।",
+    ],
+    same: [
+      "Rephrase the second sentence in everyday Bangla.",
+      "দ্বিতীয় বাক্যটি কথ্য বাংলায় অন্যভাবে লিখুন।",
+    ],
+    seed: [
+      "A version overlaps a training example. Try a new idea.",
+      "প্রশিক্ষণের উদাহরণের সঙ্গে মিল আছে। নতুন কিছু লিখুন।",
+    ],
+    demo: [
+      "That overlaps a built-in example. Use an original question.",
+      "নমুনার সঙ্গে মিল আছে। নিজের প্রশ্ন লিখুন।",
+    ],
+    repeat: ["A version is already in your field notes.", "একটি বাক্য আগেই খাতায় আছে।"],
+    full: [
+      "Export your 100 tests before starting a new session.",
+      "নতুন করে শুরুর আগে ১০০টি পরীক্ষা ডাউনলোড করুন।",
+    ],
+  };
+  function optionList(el, values, index) {
+    el.replaceChildren(...values.map(([key, title]) => new Option(title, key)));
+    el.value = String(index);
+  }
+  function download(data, name) {
+    const url = URL.createObjectURL(
+      new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+    );
+    const a = make("a");
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  }
+  function mark(r) {
+    const ok = r.correct,
+      skip = r.status !== "answer";
+    return make(
+      "span",
+      "outcome " + (ok ? "hit" : skip ? "skip" : "miss"),
+      (ok ? "✓ " : skip ? "– " : "× ") + msg(r),
+    );
+  }
+  function configure() {
+    $("modes").replaceChildren(
+      ...tr(["Examples", "Write your own"], ["নমুনা", "নিজে লিখুন"]).map((label, i) => {
+        const btn = make("button", "", label);
+        btn.type = "button";
+        btn.setAttribute("aria-pressed", String(custom === !!i));
+        btn.onclick = () => {
+          custom = !!i;
+          focus = 0;
+          $("feedback").textContent = "";
+          configure();
+          $("modes").children[i].focus({ preventScroll: true });
+        };
+        return btn;
+      }),
+    );
+    $("caseChoice").parentElement.hidden = custom;
+    optionList(
+      $("caseChoice"),
+      lab.cases.map(([t, q], i) => [i, num(i + 1) + " · " + topic(t) + " · " + q]),
+      slot,
+    );
+    optionList(
+      $("target"),
+      [["", tr("Select a topic", "বিষয় বাছুন")], ...[0, 1, 2, 3, -1].map((i) => [i, topic(i)])],
+      custom ? draftTopic : lab.cases[slot][0],
+    );
+    $("target").disabled = !custom;
+    optionList(
+      $("which"),
+      ids.map((id, i) => [id, models()[i]]),
+      selected,
+    );
+    $("run").hidden = !custom;
+    $("three").replaceChildren(
+      ...views.map((id, i) => {
+        const cell = make("div", "version"),
+          label = make("label", "versionTitle", forms()[i]);
+        label.htmlFor = id;
+        const field = make("textarea");
+        field.id = id;
+        field.lang = i === 2 ? "bn-Latn" : "bn";
+        field.rows = 3;
+        field.maxLength = 220;
+        field.spellcheck = false;
+        field.placeholder = tr(
+          ["Write a question…", "How would you say it?", "Type it in Latin letters…"],
+          ["একটি প্রশ্ন লিখুন…", "আপনি কীভাবে বলেন?", "ইংরেজি হরফে লিখুন…"],
+        )[i];
+        field.readOnly = !custom;
+        field.value = custom ? draft[i] : lab.cases[slot][i + 1];
+        field.oninput = () => {
+          draft[i] = field.value;
+          invalidate();
+        };
+        const output = make("div", "readout");
+        output.id = "label-" + id;
+        cell.append(label, field, output);
+        return cell;
+      }),
+    );
+    if (!custom || (draftTopic !== "" && draft.every((t) => t.trim()))) compare();
+    else invalidate();
+    renderBook();
+  }
+  function invalidate() {
+    last = null;
+    $("saveCase").disabled = true;
+    $("feedback").textContent = "";
+    $("insight").replaceChildren();
+    $("verdict").textContent = tr(
+      "Set the expected topic before comparing. Keep the meaning the same.",
+      "তুলনার আগে সঠিক বিষয় বাছুন। তিনটি বাক্যের অর্থ একই রাখুন।",
+    );
+    views.forEach((id) => $("label-" + id).replaceChildren());
+  }
+  function group() {
+    return custom
+      ? [draftTopic === "" ? null : Number(draftTopic), ...draft.map((t) => t.trim())]
+      : lab.cases[slot];
+  }
+  function compare() {
+    const g = group(),
+      issue = custom ? lab.validate(g) : null;
+    if (["input", "same", "topic"].includes(issue)) {
+      invalidate();
+      $("verdict").textContent = errors[issue][bn];
+      return;
+    }
+    last = lab.trial(g, lab.models[selected], cutoff, true);
+    const successes = last.filter((r) => r.correct).length;
+    $("verdict").textContent =
+      ratio(successes, 3) +
+      tr(" correct", " সঠিক") +
+      " · " +
+      (g[0] === -1
+        ? tr("Only a rejection counts here.", "এখানে শুধু মিল না পেলেই সঠিক।")
+        : tr(
+            "A close call or no match counts as a miss.",
+            "মিল না পেলে বা দুটি বিষয় কাছাকাছি হলে ভুল ধরা হয়।",
+          ));
+    $("saveCase").disabled = !custom;
+    if (custom) $("feedback").textContent = issue ? errors[issue][bn] : "";
+    last.forEach((r, i) => {
+      const line = $("label-" + views[i]),
+        btn = make("button", "inspect", tr("Inspect", "বিশ্লেষণ"));
+      btn.type = "button";
+      btn.setAttribute("aria-label", tr("Inspect ", "বিশ্লেষণ · ") + forms()[i]);
+      btn.onclick = () => {
+        focus = i;
+        showEvidence();
+        if (matchMedia("(max-width:740px)").matches)
+          $("insight").scrollIntoView({ block: "nearest" });
+      };
+      line.replaceChildren(mark(r), btn);
+    });
+    showEvidence();
+  }
+  function showEvidence() {
+    views.forEach((id, i) =>
+      $("label-" + id).lastChild.setAttribute("aria-pressed", String(focus === i)),
+    );
+    const r = last[focus],
+      left = make("div"),
+      right = make("div"),
+      p = make("p", "neighbor", r.nearest || tr("No shared features", "কোনো মিল নেই"));
+    left.append(make("h3", "", forms()[focus] + tr(" · nearest example", " · কাছের উদাহরণ")), p);
+    if (selected === "baseline") {
+      right.append(
+        make("h3", "", tr("Original model", "মূল মডেল")),
+        make(
+          "p",
+          "",
+          tr(
+            "Bengali script only. Try Ridge or Paired ridge to inspect word effects and Banglish.",
+            "শুধু বাংলা হরফ বোঝে। বাংলিশ বা শব্দের প্রভাব দেখতে রিজ বা জোড়া রিজ বাছুন।",
+          ),
+        ),
+      );
+    } else {
+      left.append(
+        make(
+          "p",
+          "small",
+          tr("Similarity ", "মিল ") +
+            num(r.support, 3) +
+            tr(" · cutoff ", " · সীমা ") +
+            num(cutoff, 2),
+        ),
+      );
+      right.append(make("h3", "", tr("Remove a word", "একটি শব্দ বাদ দিলে")));
+      if (r.effects.length) {
+        const list = make("div", "tokens"),
+          caption = make("p", "small");
+        const describe = (item, button) => {
+          for (const b of list.children) b.setAttribute("aria-pressed", String(b === button));
+          const amount =
+            (item.delta > 0 ? "−" : item.delta < 0 ? "+" : "") + num(Math.abs(item.delta), 3);
+          caption.textContent = tr(
+            "Without “" +
+              item.word +
+              "”, the raw " +
+              topic(r.leader) +
+              " score changes by " +
+              amount +
+              ".",
+            "“" + item.word + "” বাদ দিলে " + topic(r.leader) + " স্কোরের পরিবর্তন " + amount + "।",
+          );
+        };
+        r.effects.forEach((item, i) => {
+          const b = make("button", "", item.word);
+          b.type = "button";
+          b.onclick = () => describe(item, b);
+          list.append(b);
+        });
+        describe(r.effects[0], list.children[0]);
+        right.append(list, caption);
+      } else
+        right.append(
+          make("p", "small", tr("No overlapping words to inspect.", "বিশ্লেষণের মতো শব্দ মেলেনি।")),
+        );
+    }
+    $("insight").replaceChildren(left, right);
+  }
+  function renderBook() {
+    $("progress").textContent =
+      tr("Saved in this tab · ", "এই ট্যাবে সংরক্ষিত · ") +
+      num(notes.length) +
+      tr(" tests. Export before reloading.", "টি পরীক্ষা। শুরু করতে নিজে লিখুন।");
+    $("dropCase").disabled = $("saveNotes").disabled = !notes.length;
+    $("saveCase").disabled = !custom || !last;
+  }
+  function openItem(it, id) {
+    slot = it.id - 1;
+    selected = id;
+    mapModel = id;
+    focus = Math.max(
+      0,
+      it.results.findIndex((r) => !r.correct),
+    );
+    custom = false;
+    configure();
+    $("feedback").textContent = "";
+    $("rewrite").scrollIntoView();
+    $("caseChoice").focus({ preventScroll: true });
+  }
+  function renderMap(items) {
+    $("caseMap").replaceChildren();
+    for (const category of [0, 1, 2, 3, -1]) {
+      const row = make("div", "caseRow");
+      row.append(make("strong", "groupTitle", topic(category)));
+      for (const it of items.filter((g) => g.target === category)) {
+        const btn = make("button", "tile"),
+          id = make("span", "caseId", num(it.id));
+        btn.type = "button";
+        btn.append(id);
+        const labels = it.results.map((r, j) => forms()[j] + " " + msg(r)).join(", ");
+        btn.setAttribute("aria-label", num(it.id) + " · " + topic(category) + " · " + labels);
+        btn.title = labels;
+        for (const r of it.results)
+          btn.append(
+            make(
+              "span",
+              r.correct ? "okTile" : r.status === "answer" ? "wrongTile" : "passTile",
+              r.correct ? "✓" : r.status === "answer" ? "×" : "–",
+            ),
+          );
+        btn.onclick = () => openItem(it, mapModel);
+        row.append(btn);
+      }
+      $("caseMap").append(row);
+    }
+    $("mapKey").textContent = tr(
+      "✓ correct     – no decision     × wrong topic. On unrelated questions, rejecting is correct.",
+      "✓ সঠিক     – সিদ্ধান্ত নেই     × ভুল বিষয়। অপ্রাসঙ্গিক প্রশ্নে মিল না পেলেই সঠিক।",
+    );
+  }
+  function board() {
+    const data = lab.report(lab.cases, cutoff),
+      runs = Object.values(data.runs);
+    $("level").textContent = num(cutoff, 2);
+    $("scores").replaceChildren(
+      ...runs.map(({ summary: s, items }, i) => {
+        const card = make("section", "scorecard"),
+          total = make("div", "bigstat", ratio(s.allThree, s.inScope));
+        card.append(
+          make("h3", "", models()[i]),
+          total,
+          make("p", "small", tr("correct in all three forms", "তিন রূপেই সঠিক")),
+        );
+        s.columns.forEach((v, j) => {
+          const line = make("div", "statline"),
+            bar = make("div", "gauge"),
+            fill = make("div");
+          line.append(make("span", "", forms()[j]), make("strong", "", ratio(v, s.inScope)));
+          fill.style.width = (v / s.inScope) * 100 + "%";
+          bar.append(fill);
+          card.append(line, bar);
+        });
+        const stats = [
+          [tr("No decision", "সিদ্ধান্ত নেই"), ratio(s.abstained, s.total)],
+          [tr("Wrong topic", "ভুল বিষয়"), ratio(s.wrong, s.total)],
+          [tr("Unrelated rejected", "অপ্রাসঙ্গিক বার্তা বাদ"), ratio(s.rejected, s.unrelated)],
+        ];
+        for (const [name, v] of stats) {
+          const line = make("div", "statline tally");
+          line.append(make("span", "", name), make("strong", "", v));
+          card.append(line);
+        }
+        const button = make("button", "review", tr("Inspect a miss", "ভুল দেখুন"));
+        const missed = items.filter((it) => it.results.some((r) => !r.correct));
+        button.disabled = !missed.length;
+        button.onclick = () => {
+          const it = missed.find((it) => it.id > slot + 1) || missed[0];
+          openItem(it, ids[i]);
+          $("mapModel").value = mapModel;
+          renderMap(items);
+        };
+        card.append(button);
+        return card;
+      }),
+    );
+    optionList(
+      $("mapModel"),
+      ids.map((id, i) => [id, models()[i]]),
+      mapModel,
+    );
+    $("mapModel").setAttribute("aria-label", tr("Results model", "ফলাফলের মডেল"));
+    $("mapModel").onchange = () => {
+      mapModel = $("mapModel").value;
+      renderMap(data.runs[mapModel].items);
+    };
+    renderMap(data.runs[mapModel].items);
+    $("benchNote").textContent = tr(
+      "The first 24 questions cover four topics. A miss includes a wrong topic or no decision. The last six questions test rejection. The original model only reads Bengali script.",
+      "প্রথম ২৪টি প্রশ্ন চারটি বিষয় নিয়ে। ভুল বিষয় বা সিদ্ধান্ত না পাওয়া দুটোই ভুল। শেষ ছয়টি প্রশ্ন অপ্রাসঙ্গিক। মূল মডেল শুধু বাংলা হরফ পড়তে পারে।",
+    );
+    $("methodCopy").replaceChildren(
+      ...tr(
+        [
+          "Original uses Bengali character fragments to vote across similar messages. Ridge learns four sets of weights from 64 Bangla sentences and 64 paired Latin renderings.",
+          "Paired ridge adds a penalty when the two versions of a training sentence get different scores. Compare it with Ridge to isolate the effect of this penalty. The other training inputs are identical.",
+          "Both ridge models decline weak matches. If the second score reaches 86% of the best positive score, they mark a close call. Only a rejection counts as correct on unrelated inputs.",
+          "Word inspection removes every occurrence of one word and scores the message again. A change shows model sensitivity, not a probability or a causal explanation. Get the data and exact equations in the project README.",
+        ],
+        [
+          "মূল মডেল বাংলা অক্ষরের গুচ্ছ মিলিয়ে বিষয় বেছে নেয়। রিজ মডেল ৬৪টি বাংলা বাক্য ও সেগুলোর ইংরেজি হরফে লেখা রূপ থেকে চারটি বিষয়ের ওজন শেখে।",
+          "জোড়া রিজ শেখার সময় একই বাক্যের দুই রূপের স্কোরের পার্থক্য কমানোর চেষ্টা করে। দুই রিজ মডেলের প্রশিক্ষণের তথ্য একই।",
+          "মিল কম হলে দুই রিজ মডেলই উত্তর দেয় না। দ্বিতীয় স্কোর প্রথম ধনাত্মক স্কোরের ৮৬% বা বেশি হলে দুটি বিষয় কাছাকাছি দেখায়। অপ্রাসঙ্গিক বার্তায় শুধু মিল না পাওয়া সঠিক।",
+          "শব্দ বিশ্লেষণে নির্বাচিত শব্দটি সব জায়গা থেকে বাদ দিয়ে নতুন স্কোর মাপা হয়। এটি সম্ভাবনা নয়। সূত্র ও তথ্য গিটহাবের রিডমিতে পাবেন।",
+        ],
+      ).map((t) => make("p", "", t)),
+    );
+  }
+  $("caseChoice").onchange = () => {
+    slot = Number($("caseChoice").value);
+    focus = 1;
+    configure();
+  };
+  $("target").onchange = () => {
+    draftTopic = $("target").value;
+    invalidate();
+  };
+  $("which").onchange = () => {
+    selected = $("which").value;
+    if (last) compare();
+  };
+  $("experiment").onsubmit = (e) => {
+    e.preventDefault();
+    compare();
+  };
+  function tune() {
+    cutoff = Number($("cutoff").value) / 100;
+    board();
+    if (last) compare();
+  }
+  $("cutoff").oninput = tune;
+  $("resetCut").onclick = () => {
+    $("cutoff").value = 20;
+    tune();
+  };
+  $("saveCase").onclick = () => {
+    const g = group(),
+      problem = notes.length >= 100 ? "full" : lab.validate(g, notes);
+    if (problem) {
+      $("feedback").textContent = errors[problem][bn];
+      return;
+    }
+    notes.push(g);
+    draft.fill("");
+    draftTopic = "";
+    configure();
+    $("feedback").textContent = tr(
+      "Saved. Enter a new question or export your tests.",
+      "সংরক্ষিত হয়েছে। নতুন প্রশ্ন লিখুন বা প্রতিবেদন নিন।",
+    );
+  };
+  $("dropCase").onclick = () => {
+    notes.pop();
+    renderBook();
+    $("feedback").textContent = tr("Last saved test removed.", "শেষ পরীক্ষাটি সরানো হয়েছে।");
+  };
+  $("downloadBench").onclick = () =>
+    download(lab.report(lab.cases, cutoff), "banglaai-benchmark.json");
+  $("saveNotes").onclick = () => download(lab.report(notes, cutoff), "banglaai-field-notes.json");
+  $("locale").addEventListener("click", () => {
+    configure();
+    board();
+  });
+  configure();
+  board();
+})();

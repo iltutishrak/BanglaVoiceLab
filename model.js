@@ -49,7 +49,8 @@ function features(text) {
   }
   return counts;
 }
-function train(data) {
+function train(input) {
+  const data = input.map(({ text, topic }) => ({ text, topic }));
   const df = new Map();
   for (const row of data)
     for (const f of features(row.text).keys()) df.set(f, (df.get(f) || 0) + 1);
@@ -108,4 +109,5 @@ function train(data) {
     };
   };
 }
-if (typeof module !== "undefined") module.exports = { train, rows, topics, contentWords, keyOf };
+if (typeof module !== "undefined")
+  module.exports = { train, rows, topics, contentWords, keyOf, features };

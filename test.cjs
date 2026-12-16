@@ -45,3 +45,114 @@ for (const { text, topic } of rows) {
 console.log(
   "Passed: topic examples, weak matches, ambiguity, normalization, retraining, and all 64 training rows.",
 );
+
+const lab = require("./engine.js");
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, [a, b].join(" != "));
+const clone = rows.map((r) => ({ ...r })),
+  snapshot = train(clone);
+clone[0].topic = 2;
+clone.push({ topic: 3, text: "আজকের বাজার" });
+assert.deepEqual(snapshot(rows[0].text), classify(rows[0].text));
+const solve = lab.solve(
+  [
+    [4, 1],
+    [1, 3],
+  ],
+  [
+    [1, 0],
+    [2, 1],
+  ],
+);
+near(solve[0][0], 1 / 11);
+near(solve[1][0], 7 / 11);
+near(solve[1][1], 4 / 11);
+assert.throws(() => lab.solve([[0]], [[0]]));
+assert.throws(() => lab.fit(lab.seed, -1));
+assert.equal(lab.seed.length, 64);
+assert.equal(new Set(lab.seed.map((s) => s.roman)).size, 64);
+assert.ok(lab.seed.every((s) => s.roman && lab.grams(s.roman).size));
+for (const g of lab.cases)
+  for (const t of g.slice(1)) assert.equal(lab.training(t), false, "leaked " + t);
+assert.equal(lab.cases.length, 30);
+for (const topic of [-1, 0, 1, 2, 3])
+  assert.equal(lab.cases.filter((g) => g[0] === topic).length, 6);
+for (const fn of [lab.models.paired, lab.models.plain]) {
+  assert.equal(fn("").status, "reject");
+  assert.equal(fn("১২৩ 123").status, "reject");
+  assert.throws(() => fn("test", NaN));
+  assert.deepEqual(fn("কোথায়"), fn("কোথায়".normalize("NFD")));
+  for (const row of lab.seed)
+    for (const t of [row.text, row.roman]) {
+      const r = fn(t);
+      near(r.support, 1);
+      assert.ok(r.scores.every(Number.isFinite));
+    }
+  const stats = [0.05, 0.2, 0.4, 0.6].map((t) => lab.inspect(fn, lab.cases, t).summary);
+  stats.forEach((s, i) => {
+    if (i) assert.ok(s.answered <= stats[i - 1].answered);
+    assert.equal(s.hits + s.wrong + s.abstained, 72);
+  });
+}
+const q = "train ticket kothay",
+  explain = lab.models.paired(q, 0.2, true);
+assert.ok(explain.effects.length > 0);
+for (const { word, delta } of explain.effects) {
+  near(
+    delta,
+    explain.scores[explain.leader] - lab.models.paired(q.replace(word, "")).scores[explain.leader],
+  );
+}
+// Check the optimum using the primal gradient in function space on a toy example.
+const toy = [
+  { topic: 0, text: "বাস", roman: "bus" },
+  { topic: 1, text: "স্কুল", roman: "iskul" },
+];
+for (const mu of [0, 2]) {
+  const m = lab.fit(toy, mu, 0.45);
+  // No shared fragments across these four documents. Scores on each pair must be symmetric.
+  near(m("বাস").scores[0], 1 / 1.45);
+  near(m("bus").scores[0], m("বাস").scores[0]);
+  near(m("iskul").scores[0], 0);
+}
+assert.notDeepEqual(lab.models.paired("ভাড়া").scores, lab.models.plain("ভাড়া").scores);
+const group = [0, "কোন ইঞ্জিনটি নষ্ট", "কোন মেশিনডা খারাপ", "kon meshinda kharap"];
+assert.equal(lab.validate(group), null);
+assert.equal(lab.validate(group, [group]), "repeat");
+assert.equal(
+  lab.validate([1, "স্কুলে ভর্তি কখন শুরু হবে?", "ক্লাস হয় কই", "class hoy koi"]),
+  "seed",
+);
+assert.equal(lab.validate(lab.cases[0]), "demo");
+assert.throws(() => lab.report([group, group]));
+assert.equal(lab.report([group]).source, "local-unverified");
+assert.deepEqual(lab.report(), lab.report());
+const metrics = lab.report().runs;
+assert.equal(metrics.baseline.summary.columns[2], 0);
+assert.equal(metrics.baseline.summary.allThree, 0);
+for (const { items, summary } of Object.values(metrics)) {
+  assert.equal(
+    summary.allThree,
+    items.filter((g) => g.target >= 0 && g.results.every((r) => r.correct)).length,
+  );
+  assert.equal(summary.columns[0] - summary.columns[1], summary.lost - summary.recovered);
+  assert.equal(summary.unrelated, 18);
+}
+console.log(
+  "Passed: immutable fits, paired learning, split checks, abstention, masking, notes and reproducibility.",
+);
+
+// Re-run a participant export even if someone changed its stored predictions.
+const record = lab.report([group], 0.3);
+const restored = JSON.parse(JSON.stringify(record));
+restored.runs.plain.summary.hits = 999;
+assert.deepEqual(lab.report(restored.groups, restored.settings.threshold), record);
+const byFamily = lab.report().runs;
+for (const s of [byFamily.plain.summary, byFamily.paired.summary]) {
+  assert.equal(s.total, 72);
+  assert.equal(
+    s.hits,
+    s.columns.reduce((x, y) => x + y, 0),
+  );
+  assert.equal(s.hits + s.wrong, s.answered);
+}
+console.log("Passed: exported field-note replay and metric accounting.");
