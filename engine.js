@@ -257,7 +257,7 @@ const RewriteLab = ((base, corpus) => {
       });
     }
     return {
-      version: "banglaai-rewrite-v1",
+      version: "bangla-voice-lab-rewrite-v1",
       source: frozen ? "synthetic-development" : "local-unverified",
       settings: { threshold, lambda: 0.45, mu: 2, baselineThreshold: 0.2, ratio: 0.86 },
       labels,

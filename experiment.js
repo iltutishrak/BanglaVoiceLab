@@ -79,7 +79,41 @@
       (ok ? "✓ " : skip ? "– " : "× ") + msg(r),
     );
   }
+  let inspecting = false;
+  function navigate() {
+    const hash = location.hash.slice(1),
+      section = ["benchmark", "lab", "contribute", "fellowship"].includes(hash) ? hash : "rewrite";
+    for (const id of ["rewrite", "intro", "benchmark", "lab", "fellowship", "contribute"]) {
+      const destination = id === "intro" ? "rewrite" : id === "fellowship" ? "contribute" : id;
+      $(id).hidden = destination !== section;
+    }
+    for (const link of document.querySelectorAll("nav a")) {
+      if (link.hash === "#" + (section === "fellowship" ? "contribute" : section))
+        link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  window.addEventListener("hashchange", navigate);
+  navigate();
   function configure() {
+    inspecting = false;
+    $("insight").hidden = true;
+    $("notebook").hidden = !custom;
+    $("targetRow").hidden = !custom;
+    $("caseChoice").setAttribute("aria-label", tr("Sample", "নমুনা"));
+    $("prev").setAttribute("aria-label", tr("Previous sample", "আগের নমুনা"));
+    $("next").setAttribute("aria-label", tr("Next sample", "পরের নমুনা"));
+    $("pickText").textContent =
+      topic(lab.cases[slot][0]) + "  ·  " + ratio(slot + 1, lab.cases.length);
+    $("prev").onclick = () => {
+      slot = (slot + lab.cases.length - 1) % lab.cases.length;
+      configure();
+    };
+    $("next").onclick = () => {
+      slot = (slot + 1) % lab.cases.length;
+      configure();
+    };
     $("modes").replaceChildren(
       ...tr(["Examples", "Write your own"], ["নমুনা", "নিজে লিখুন"]).map((label, i) => {
         const btn = make("button", "", label);
@@ -95,7 +129,7 @@
         return btn;
       }),
     );
-    $("caseChoice").parentElement.hidden = custom;
+    $("caseChoice").closest(".picker").hidden = custom;
     optionList(
       $("caseChoice"),
       lab.cases.map(([t, q], i) => [i, num(i + 1) + " · " + topic(t) + " · " + q]),
@@ -118,6 +152,18 @@
         const cell = make("div", "version"),
           label = make("label", "versionTitle", forms()[i]);
         label.htmlFor = id;
+        const icon = make("span", "formIcon");
+        icon.setAttribute("aria-hidden", "true");
+        const paths = [
+          '<path d="M12 6C8 3 5 4 2 5v14c4-2 7-1 10 1 3-2 6-3 10-1V5c-3-1-6-2-10 1v14"/>',
+          '<path d="M20 16c4-6 0-13-8-13-6 0-10 4-10 9 0 2 1 4 3 6l-1 4 6-2c5 1 8-1 10-4Z"/><path d="M8 10h8m-8 4h5"/>',
+          '<rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M6 9h.4m3.2 0h.4m3.2 0h.4m3.2 0h.4M6 12h.4m3.2 0h.4m3.2 0h.4m3.2 0h.4M8 15h8"/>',
+        ];
+        icon.innerHTML =
+          '<svg viewBox="0 0 24 24" stroke-width="1.7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">' +
+          paths[i] +
+          "</svg>";
+        label.prepend(icon);
         const field = make("textarea");
         field.id = id;
         field.lang = i === 2 ? "bn-Latn" : "bn";
@@ -148,6 +194,8 @@
     last = null;
     $("saveCase").disabled = true;
     $("feedback").textContent = "";
+    inspecting = false;
+    $("insight").hidden = true;
     $("insight").replaceChildren();
     $("verdict").textContent = tr(
       "Set the expected topic before comparing. Keep the meaning the same.",
@@ -171,15 +219,11 @@
     last = lab.trial(g, lab.models[selected], cutoff, true);
     const successes = last.filter((r) => r.correct).length;
     $("verdict").textContent =
+      tr("Expected ", "সঠিক বিষয় ") +
+      topic(g[0]) +
+      "  ·  " +
       ratio(successes, 3) +
-      tr(" correct", " সঠিক") +
-      " · " +
-      (g[0] === -1
-        ? tr("Only a rejection counts here.", "এখানে শুধু মিল না পেলেই সঠিক।")
-        : tr(
-            "A close call or no match counts as a miss.",
-            "মিল না পেলে বা দুটি বিষয় কাছাকাছি হলে ভুল ধরা হয়।",
-          ));
+      tr(" correct", " সঠিক");
     $("saveCase").disabled = !custom;
     if (custom) $("feedback").textContent = issue ? errors[issue][bn] : "";
     last.forEach((r, i) => {
@@ -188,9 +232,10 @@
       btn.type = "button";
       btn.setAttribute("aria-label", tr("Inspect ", "বিশ্লেষণ · ") + forms()[i]);
       btn.onclick = () => {
+        inspecting = focus === i ? !inspecting : true;
         focus = i;
         showEvidence();
-        if (matchMedia("(max-width:740px)").matches)
+        if (inspecting && matchMedia("(max-width:740px)").matches)
           $("insight").scrollIntoView({ block: "nearest" });
       };
       line.replaceChildren(mark(r), btn);
@@ -199,8 +244,10 @@
   }
   function showEvidence() {
     views.forEach((id, i) =>
-      $("label-" + id).lastChild.setAttribute("aria-pressed", String(focus === i)),
+      $("label-" + id).lastChild.setAttribute("aria-pressed", String(inspecting && focus === i)),
     );
+    $("insight").hidden = !inspecting;
+    if (!inspecting) return;
     const r = last[focus],
       left = make("div"),
       right = make("div"),
@@ -267,7 +314,10 @@
     $("progress").textContent =
       tr("Saved in this tab · ", "এই ট্যাবে সংরক্ষিত · ") +
       num(notes.length) +
-      tr(" tests. Export before reloading.", "টি পরীক্ষা। শুরু করতে নিজে লিখুন।");
+      tr(
+        notes.length === 1 ? " test. Export before reloading." : " tests. Export before reloading.",
+        "টি পরীক্ষা। আবার লোড করার আগে প্রতিবেদন নিন।",
+      );
     $("dropCase").disabled = $("saveNotes").disabled = !notes.length;
     $("saveCase").disabled = !custom || !last;
   }
@@ -282,7 +332,10 @@
     custom = false;
     configure();
     $("feedback").textContent = "";
-    $("rewrite").scrollIntoView();
+    location.hash = "rewrite";
+    navigate();
+    inspecting = true;
+    showEvidence();
     $("caseChoice").focus({ preventScroll: true });
   }
   function renderMap(items) {
@@ -442,8 +495,9 @@
     $("feedback").textContent = tr("Last saved test removed.", "শেষ পরীক্ষাটি সরানো হয়েছে।");
   };
   $("downloadBench").onclick = () =>
-    download(lab.report(lab.cases, cutoff), "banglaai-benchmark.json");
-  $("saveNotes").onclick = () => download(lab.report(notes, cutoff), "banglaai-field-notes.json");
+    download(lab.report(lab.cases, cutoff), "bangla-voice-lab-benchmark.json");
+  $("saveNotes").onclick = () =>
+    download(lab.report(notes, cutoff), "bangla-voice-lab-field-notes.json");
   $("locale").addEventListener("click", () => {
     configure();
     board();

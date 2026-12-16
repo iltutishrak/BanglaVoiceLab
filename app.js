@@ -160,7 +160,7 @@ $("export").onclick = () => {
   a.href = URL.createObjectURL(
     new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
   );
-  a.download = "banglaai-dataset.json";
+  a.download = "bangla-voice-lab-dataset.json";
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 };

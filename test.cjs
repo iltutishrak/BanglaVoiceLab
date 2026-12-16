@@ -156,3 +156,24 @@ for (const s of [byFamily.plain.summary, byFamily.paired.summary]) {
   assert.equal(s.hits + s.wrong, s.answered);
 }
 console.log("Passed: exported field-note replay and metric accounting.");
+
+// Check the training comparison as a contributor runs it.
+const { spawnSync } = require("node:child_process");
+const compare = (lambda) =>
+  spawnSync(process.execPath, [require.resolve("./research.cjs"), "--lambda", lambda, "--json"], {
+    encoding: "utf8",
+  });
+const comparison = JSON.parse(compare("0.90").stdout);
+assert.deepEqual(comparison.runs.paired.summary, metrics.paired.summary);
+assert.deepEqual(comparison.runs.candidate.summary, lab.inspect(lab.fit(lab.seed, 2, 0.9)).summary);
+assert.deepEqual(
+  comparison.changes.map(({ question, form, effect }) => [question, form, effect]),
+  [
+    [3, "Banglish", "still missed"],
+    [9, "Banglish", "lost"],
+  ],
+);
+assert.deepEqual(JSON.parse(compare("0.45").stdout).changes, []);
+assert.notEqual(compare("0").status, 0);
+assert.notEqual(compare("NaN").status, 0);
+console.log("Passed: refitting, same-setting repeat, decision changes and invalid penalties.");

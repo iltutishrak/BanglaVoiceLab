@@ -1,8 +1,8 @@
-# Your first BanglaAI contribution
+# Your first Bangla Voice Lab contribution
 
 ## Join
 
-Use the [volunteer signup](https://github.com/iltutishrak/BanglaAI/issues/new?title=Pilot%20signup%20%C2%B7%20Choose%20a%20task&body=I%E2%80%99d%20like%20to%20join%20the%20BanglaAI%20pilot.%0A%0AMy%20task%20(pick%20one)%3A%20test%20five%20messages%20%2F%20review%20Bangla%20wording%20%2F%20improve%20code%20or%20docs%0A%0AI%20can%20try%20a%20second%20round%20in%20four%20weeks%3A%20yes%20%2F%20no%20%2F%20unsure%0A%0AI%20understand%20this%20issue%20and%20my%20GitHub%20username%20are%20public.%20Please%20reply%20here.%20I%20will%20leave%20out%20contact%20details%20and%20private%20messages.). Pick a task, replace the choices with your answers and press **Create**. Keep the issue link. A signup records interest only. All GitHub issues are public. Do not post contact details, real private messages, names or student IDs. You can contribute without signing up.
+Use the [volunteer signup](https://github.com/iltutishrak/BanglaVoiceLab/issues/new?title=Pilot%20signup%20%C2%B7%20Choose%20a%20task&body=I%E2%80%99d%20like%20to%20join%20the%20Bangla%20Voice%20Lab%20pilot.%0A%0AMy%20task%20(pick%20one)%3A%20test%20five%20messages%20%2F%20review%20Bangla%20wording%20%2F%20improve%20code%20or%20docs%0A%0AI%20can%20try%20a%20second%20round%20in%20four%20weeks%3A%20yes%20%2F%20no%20%2F%20unsure%0A%0AI%20understand%20this%20issue%20and%20my%20GitHub%20username%20are%20public.%20Please%20reply%20here.%20I%20will%20leave%20out%20contact%20details%20and%20private%20messages.). Pick a task, replace the choices with your answers and press **Create**. Keep the issue link. A signup records interest only. All GitHub issues are public. Do not post contact details, real private messages, names or student IDs. You can contribute without signing up.
 
 ## First task · no coding required
 
@@ -31,11 +31,11 @@ One suggested improvement:
 
 Work in pairs. One person authors a question, and a second checks whether the meaning survives both rewrites. Swap roles for the next example. Respect natural spellings and accept more than one valid regional expression.
 
-1. Choose **Run an experiment** and open sample 8. Inspect the word effects. Explain how a message can get a high score for one class and still have too little support to receive a topic.
+1. Choose **Experiment** and open sample 8. Inspect the word effects. Explain how a message can get a high score for one class and still have too little support to receive a topic.
 2. In **Write your own**, choose a topic before scoring. Write an original request in standard Bengali, rephrase it in a familiar conversational style, then type that second sentence in Latin letters. Avoid personal details, copied messages and names.
 3. Select **Compare versions**. Try switching between **Ridge** and **Paired ridge**. If the prediction changes, record whether it became right, wrong or undecided. Try a higher threshold and explain what you give up.
 4. Choose **Save test**. Collect five original questions, including one outside all four topics. The app rejects duplicate training or sample content when saving. **Export tests** before refreshing. Exports rescore all saved questions at the current cutoff and include your text.
-5. Ask your partner to use the same release and rerun the report with `node research.cjs --notes banglaai-field-notes.json`. If neither person uses Node, compare results manually with the same models and slider settings. Record any disagreements about meaning or labels.
+5. Ask your partner to use the same release and rerun the report with `node research.cjs --notes bangla-voice-lab-field-notes.json`. If neither person uses Node, compare results manually with the same models and slider settings. Record any disagreements about meaning or labels.
 6. Share a summary or a single example you consent to make public. Keep raw exports private by default. Link the resulting issue to a focused fix and run the same comparison again. Use new, unseen questions to check improvements independently.
 
 ### What makes a useful report?
