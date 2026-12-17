@@ -297,29 +297,39 @@
       right = make("div"),
       p = make("p", "neighbor", r.nearest || tr("No shared features", "কোনো মিল নেই"));
     left.append(make("h3", "", forms()[focus] + tr(" · nearest example", " · কাছের উদাহরণ")), p);
+    left.append(
+      make(
+        "p",
+        "small",
+        tr("Similarity ", "মিল ") +
+          num(r.support, 3) +
+          tr(" · cutoff ", " · সীমা ") +
+          num(r.cutoff ?? cutoff, 2),
+      ),
+    );
     if (selected === "baseline") {
       right.append(
         make("h3", "", tr("Original model", "মূল মডেল")),
         make(
           "p",
           "",
-          tr(
-            "Bengali script only. Try Ridge or Paired ridge to inspect word effects and Banglish.",
-            "শুধু বাংলা হরফ বোঝে। বাংলিশ বা শব্দের প্রভাব দেখতে রিজ বা জোড়া রিজ বাছুন।",
-          ),
+          views[focus] === "latin"
+            ? tr(
+                "The original model reads Bengali script only. Try Ridge or Paired ridge for Banglish.",
+                "মূল মডেল শুধু বাংলা হরফ বোঝে। বাংলিশের জন্য রিজ বা জোড়া রিজ বাছুন।",
+              )
+            : r.status === "reject"
+              ? tr(
+                  "No example reached the original model’s fixed cutoff. The slider only adjusts the two ridge models.",
+                  "সর্বোচ্চ মিলও মূল মডেলের নির্দিষ্ট সীমার নিচে। স্লাইডার সরালে শুধু দুই রিজ মডেলের সীমা বদলায়।",
+                )
+              : tr(
+                  "The model adds the three highest similarities per topic. The closest example can belong to a different topic.",
+                  "মডেলটি প্রতি বিষয়ের সবচেয়ে কাছের তিনটি উদাহরণের মিল যোগ করে। তাই সবচেয়ে কাছের উদাহরণটি অন্য বিষয়েরও হতে পারে।",
+                ),
         ),
       );
     } else {
-      left.append(
-        make(
-          "p",
-          "small",
-          tr("Similarity ", "মিল ") +
-            num(r.support, 3) +
-            tr(" · cutoff ", " · সীমা ") +
-            num(cutoff, 2),
-        ),
-      );
       right.append(make("h3", "", tr("Remove a word", "একটি শব্দ বাদ দিলে")));
       if (r.effects.length) {
         const list = make("div", "tokens"),

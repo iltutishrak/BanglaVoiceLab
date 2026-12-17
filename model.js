@@ -67,9 +67,10 @@ function train(input) {
   }
   const vectors = data.map((r) => vector(r.text));
   const exact = new Map(data.map((r) => [keyOf(r.text), r.topic]));
-  return (text) => {
+  const cutoff = 0.2;
+  function inspect(text) {
     const q = vector(text);
-    if (!q.size) return null;
+    if (!q.size) return { prediction: null, nearest: null, support: 0, cutoff };
     const matches = data
       .map((row, i) => {
         let score = 0;
@@ -77,7 +78,16 @@ function train(input) {
         return { ...row, score };
       })
       .sort((a, b) => b.score - a.score);
-    if (!matches.length || matches[0].score < 0.2) return null;
+    // Keep the closest individual example even if the vote is skipped or favors another topic.
+    const support = Math.min(1, matches[0]?.score ?? 0);
+    return {
+      prediction: support < cutoff ? null : vote(text, matches),
+      nearest: support > 0 ? matches[0].text : null,
+      support,
+      cutoff,
+    };
+  }
+  function vote(text, matches) {
     const ranked = topics
       .map((_, i) => ({
         i,
@@ -107,7 +117,10 @@ function train(input) {
       knownTopic,
       nearest: matches.find((m) => m.topic === ranked[0].i).text,
     };
-  };
+  }
+  const predict = (text) => inspect(text).prediction;
+  predict.inspect = inspect;
+  return predict;
 }
 if (typeof module !== "undefined")
   module.exports = { train, rows, topics, contentWords, keyOf, features };

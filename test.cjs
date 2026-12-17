@@ -48,6 +48,26 @@ console.log(
 
 const lab = require("./engine.js");
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, [a, b].join(" != "));
+// Inspect distinguishes weak evidence from none, even with the ridge slider lowered.
+const [written, spoken, latin] = lab.trial(lab.cases[0], lab.models.baseline, 0.1, true);
+assert.equal(spoken.status, "reject");
+assert.equal(spoken.nearest, "ঢাকা থেকে ট্রেন কখন ছাড়বে");
+near(spoken.support, 0.1713074035063734);
+assert.equal(spoken.cutoff, 0.2);
+assert.equal(latin.nearest, null);
+assert.equal(latin.support, 0);
+assert.equal(written.status, "answer");
+assert.ok(written.support >= written.cutoff);
+// The highest single similarity can differ from the topic vote's leading example.
+const ferry = lab.models.baseline(lab.cases[2][1], 0.2, true);
+assert.equal(ferry.status, "tie");
+assert.equal(ferry.nearest, "হোমওয়ার্ক শেষ করেছি");
+for (const g of lab.cases) {
+  const plain = lab.trial(g, lab.models.baseline);
+  const detailed = lab.trial(g, lab.models.baseline, 0.6, true);
+  const decisions = ({ label, status, correct }) => [label, status, correct];
+  assert.deepEqual(detailed.map(decisions), plain.map(decisions));
+}
 const clone = rows.map((r) => ({ ...r })),
   snapshot = train(clone);
 clone[0].topic = 2;

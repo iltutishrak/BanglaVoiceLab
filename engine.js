@@ -158,12 +158,13 @@ const RewriteLab = ((base, corpus) => {
   const reference = train(seed),
     plain = fit(seed, 0),
     paired = fit(seed);
-  function baseline(text) {
-    const r = reference(text);
+  function baseline(text, _threshold, explain = false) {
+    const { prediction: r, ...evidence } = reference.inspect(text);
     return {
       label: !r || r.uncertain ? -1 : r.ranked[0].i,
       status: !r ? "reject" : r.uncertain ? "tie" : "answer",
-      nearest: r?.nearest || null,
+      // Keep the original export format. Only Inspect requests the underlying evidence.
+      ...(explain ? evidence : { nearest: r?.nearest || null }),
     };
   }
   const models = { baseline, plain, paired };
