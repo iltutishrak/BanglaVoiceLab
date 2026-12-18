@@ -8,7 +8,8 @@ Does encouraging paired training messages to produce similar outputs help classi
 
 - The 64 Bengali seed sentences in [model.js](model.js) have four labels, 16 sentences each. [corpus.js](corpus.js) pairs them in order with 64 Latin spellings. The starter texts and development probes are AI-generated and have not been independently validated by speakers. No private messages, speaker samples or geographical labels were collected.
 - The development set contains 6 original question families per topic plus 6 unrelated families. Each has a written form, a conversational rewrite, and one possible Latin rendering of that rewrite. The spellings are illustrative. Different people may interpret the same phrasing differently.
-- We keep both scripts of a seed together and all three forms of a probe together. Tests flag overlaps using normalized words and sorted feature-count signatures. Identical feature signatures between a training item and a probe are disallowed. This does not detect every paraphrase. Conventional vocabulary and some phrases can overlap.
+- We keep both scripts of a seed together and all three forms of a probe together. The lab checks each new test against training messages, built-in samples and earlier saved tests. A match on normalized words or proportional counts of character sequences in either model blocks saving and replay.
+- For this check, the lab divides each nonempty set of counts by their greatest common divisor. Pasting a question twice multiplies all counts by two, so it still matches the original. Training and prediction use the original counts. This conservative check can flag intentional repetition and can miss paraphrases.
 - The small development set was visible to developers. Do not use its results to rank dialects, evaluate speakers or claim population accuracy.
 
 ## Three models

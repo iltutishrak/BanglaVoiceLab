@@ -138,6 +138,27 @@ assert.notDeepEqual(lab.models.paired("ভাড়া").scores, lab.models.plai
 const group = [0, "কোন ইঞ্জিনটি নষ্ট", "কোন মেশিনডা খারাপ", "kon meshinda kharap"];
 assert.equal(lab.validate(group), null);
 assert.equal(lab.validate(group, [group]), "repeat");
+// Copying a whole message twice must not turn it into a fresh evaluation.
+const twice = (text) => text + " " + text;
+const bus = lab.seed[1];
+const copied = [bus.topic, twice(bus.text), twice(bus.text) + " নাকি?", twice(bus.roman)];
+assert.equal(lab.validate(copied), "seed");
+assert.throws(() => lab.report([copied]), /Field note 1 .*seed/);
+for (const { text, roman } of lab.seed) {
+  assert.ok(lab.training(twice(text)));
+  assert.ok(lab.training(twice(roman)));
+}
+assert.equal(lab.validate([...group.slice(0, 3), twice(lab.cases[0][3])]), "demo");
+const repeat = [0, twice(group[1]), "মোটরটা থামলো কেন?", "motorta thamlo keno"];
+assert.equal(lab.validate(repeat), null);
+assert.equal(lab.validate(repeat, [group]), "repeat");
+assert.throws(() => lab.report([group, repeat]), /Field note 2 .*repeat/);
+// Changing the relative frequency of just one word is not uniform repetition.
+const seen = lab.registry(["bus bus ticket"]);
+assert.ok(seen("ticket bus bus ticket bus bus"));
+assert.ok(!seen("bus ticket"));
+assert.ok(!seen("bus bus ticket office"));
+assert.ok(!lab.registry(["bus"])("ticket")); // Both have empty Bengali-only features.
 // Ignoring আজ and aij used to leave three identical Latin-only feature maps.
 const filler = [0, "আজ train e seat ase?", "train e seat ase আজ?", "aij train e seat ase?"];
 assert.equal(lab.validate(filler), "input");

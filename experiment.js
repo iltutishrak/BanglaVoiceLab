@@ -238,7 +238,7 @@
   }
   function compare() {
     const g = group(),
-      issue = custom ? lab.validate(g) : null;
+      issue = custom ? lab.validate(g, notes) : null;
     if (["input", "same", "topic"].includes(issue)) {
       invalidate();
       $("verdict").textContent = errors[issue][bn];
@@ -262,14 +262,16 @@
       reading.textContent = intro + why;
     }
     const successes = last.filter((r) => r.correct).length;
-    $("verdict").textContent =
-      tr("Expected ", "সঠিক বিষয় ") +
-      topic(g[0]) +
-      "  ·  " +
-      ratio(successes, 3) +
-      tr(" correct", " সঠিক");
-    $("saveCase").disabled = !custom;
-    if (custom) $("feedback").textContent = issue ? errors[issue][bn] : "";
+    // Keep predictions inspectable, but exclude overlaps from scores and field notes.
+    $("verdict").textContent = issue
+      ? tr("Preview only · ", "শুধু দেখার জন্য · ") + errors[issue][bn]
+      : tr("Expected ", "সঠিক বিষয় ") +
+        topic(g[0]) +
+        "  ·  " +
+        ratio(successes, 3) +
+        tr(" correct", " সঠিক");
+    $("saveCase").disabled = !custom || !!issue;
+    if (custom) $("feedback").textContent = "";
     last.forEach((r, i) => {
       const line = $("label-" + views[i]),
         btn = make("button", "inspect", tr("Inspect", "বিশ্লেষণ"));
@@ -373,7 +375,6 @@
         "টি পরীক্ষা। আবার লোড করার আগে প্রতিবেদন নিন।",
       );
     $("dropCase").disabled = $("saveNotes").disabled = !notes.length;
-    $("saveCase").disabled = !custom || !last;
   }
   function openItem(it, id) {
     slot = it.id - 1;
@@ -562,6 +563,7 @@
   };
   $("dropCase").onclick = () => {
     notes.pop();
+    if (custom && last) compare();
     renderBook();
     $("feedback").textContent = tr("Last saved test removed.", "শেষ পরীক্ষাটি সরানো হয়েছে।");
   };

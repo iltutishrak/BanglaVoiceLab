@@ -205,16 +205,16 @@ const RewriteLab = ((base, corpus) => {
     }));
     return { summary: summarize(items), items };
   }
-  // A fingerprint catches reordered or punctuation-only duplicates as well as common filler changes.
-  const signature = (t, extract) =>
-    JSON.stringify([...extract(t)].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+  // Only the duplicate screen ignores uniform repetition. Training keeps the raw counts.
+  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+  function signature(counts) {
+    if (!counts.size) return "";
+    const scale = [...counts.values()].reduce(gcd, 0);
+    const entries = [...counts].map(([key, count]) => [key, count / scale]);
+    return JSON.stringify(entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
+  }
   function fingerprints(text) {
-    const keys = [words(text).join(" ")];
-    for (const f of [grams, features]) {
-      const k = signature(text, f);
-      keys.push(k === "[]" ? "" : k);
-    }
-    return keys;
+    return [words(text).join(" "), signature(grams(text)), signature(features(text))];
   }
   function registry(strings) {
     const seen = [new Set(), new Set(), new Set()];
@@ -254,7 +254,7 @@ const RewriteLab = ((base, corpus) => {
         throw Error("Invalid size");
       groups.forEach((g, i) => {
         const error = validate(g, groups.slice(0, i));
-        if (error) throw Error(error);
+        if (error) throw Error(`Field note ${i + 1} failed validation (${error})`);
       });
     }
     return {

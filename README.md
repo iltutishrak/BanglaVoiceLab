@@ -71,6 +71,8 @@ The second message reports a power outage. Both messages mention the ferry landi
 
 In **Experiment**, select **Write your own**. Choose **Expected topic** before you see a prediction. Invent a new question, write it as you would say it to a friend, then type that second version in Latin letters. Choose **Compare versions** and **Save test**. Include a question **Outside the four topics** to catch false matches.
 
+If you see **Preview only**, a version overlaps a training message, a sample or a test you already saved. You can still inspect the predictions. Write a fresh question to score and save it. Repeating the same message twice also counts as a copy.
+
 Use **Export tests** before reloading. The export includes your text and recalculates all saved tests at the current cutoff. Keep it private by default. The app never sends us your examples. Use made-up messages without names or contact details.
 
 ## How the models compare
@@ -121,6 +123,8 @@ To check the same candidate on fresh data, use **Export tests** as described abo
 ```sh
 node research.cjs --notes bangla-voice-lab-field-notes.json --threshold 0.20 --lambda 0.90
 ```
+
+If replay flags a field note, the number identifies the question in your export. `seed` means it overlaps training data, `demo` a built-in sample, and `repeat` an earlier saved question. Keep the original file and replace the flagged question in a working copy with a fresh test before comparing models.
 
 ## Run the checks
 
